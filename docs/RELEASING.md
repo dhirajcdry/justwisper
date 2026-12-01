@@ -37,11 +37,11 @@ Use `site/assets/social-card.png` as the GitHub social preview. Enable Issues. C
 
 ## Deploy the website
 
-The static site is in `site/`. The prepared workflow runs **only when manually requested**; it does not publish on every commit.
+The static site is in `site/` and is served at `https://justwisper.app/` (the domain is set by `site/CNAME`). The **Deploy Pages** workflow publishes automatically on every push to `main` that changes `site/` or the workflow itself; commits that only touch the app don't redeploy. You can also run it by hand from Actions.
 
-1. In GitHub repository Settings → Pages, select **GitHub Actions** as the source.
-2. Run **Deploy Pages** from Actions on the reviewed branch.
-3. Check the resulting deployment and the mobile layout. The expected URL is `https://justwisper.app/`.
+1. In GitHub repository Settings → Pages, **GitHub Actions** is the source.
+2. Push the reviewed change to `main`, or run **Deploy Pages** from Actions.
+3. Check the resulting deployment and the mobile layout at `https://justwisper.app/`.
 4. Set the repository's Website field to the confirmed live URL. If using another domain, update social image URLs in `site/index.html` and configure DNS separately.
 
 The landing page's Download buttons lead to the latest GitHub Release. Publish the intended release before announcing the site.
