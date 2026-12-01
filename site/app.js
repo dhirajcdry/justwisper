@@ -1,111 +1,246 @@
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+/* ---------- Motion preference ---------- */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const motionToggle = document.getElementById('motion-toggle');
 let paused = reducedMotion.matches;
-const cycles = [];
 function updateMotion() {
-  document.documentElement.classList.toggle('motion-paused', paused || document.hidden);
-  motionToggle.textContent = paused ? 'Enable motion' : 'Pause motion';
-  motionToggle.setAttribute('aria-pressed', String(paused));
+  document.documentElement.classList.toggle('motion-paused', paused);
 }
-motionToggle.addEventListener('click', () => { paused = !paused; updateMotion(); });
 reducedMotion.addEventListener('change', () => { paused = reducedMotion.matches; updateMotion(); });
-document.addEventListener('visibilitychange', updateMotion);
 updateMotion();
 
-function animateImage(image) {
-  if (paused || reducedMotion.matches) return;
-  image.getAnimations().forEach(animation => animation.cancel());
-  image.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 550, easing: 'ease-out' });
-}
-function cycle(element, duration, render) {
-  const state = { element, duration, elapsed: 0, visible: false, holdUntil: 0, render };
-  cycles.push(state);
-  render(0);
-  return state;
-}
-const steps = [
-  ['01 / HOLD', 'A shortcut for<br>your train of thought.', 'Hold Right Option to start a dictation.', 'Right ⌥'],
-  ['02 / SPEAK', 'Let the<br>thought out.', '“More time making things.”', 'Listening…'],
-  ['03 / RELEASE', 'Your words.<br>Right where you need them.', 'Release the key. The final transcript is inserted at your cursor.', 'Release ⌥']
-];
-const demo = document.getElementById('walkthrough');
-let lastStep = -1;
-cycle(demo, 10500, elapsed => {
-  const index = elapsed < 2300 ? 0 : elapsed < 6500 ? 1 : 2;
-  if (index !== lastStep) {
-    lastStep = index;
-    demo.dataset.step = String(index);
-    const [count, title, description, key] = steps[index];
-    document.getElementById('demo-count').textContent = count;
-    document.getElementById('demo-title').innerHTML = title;
-    document.getElementById('demo-description').textContent = description;
-    document.getElementById('demo-key').textContent = key;
-  }
-  demo.style.setProperty('--progress', `${elapsed / 105}%`);
-});
-const styleDescriptions = {
-  galley: 'Galley — the compact everyday bar.',
-  column: 'Column — room for your train of thought.',
-  ticker: 'Ticker — one quiet line along the edge of your screen.',
-  proof: 'Proof — words set on a small editorial sheet.'
-};
-const views = {
-  home: 'Home — ready for your next thought.',
-  history: 'History — find, copy, and revisit your words.',
-  insights: 'Insights — a look at your local dictation habits.',
-  dictionary: 'Dictionary — the names and terms you use, spelled your way.',
-  snippets: 'Snippets — a short phrase becomes a longer thought.',
-  settings: 'Settings — your model, shortcuts, and floating overlay.'
-};
-function createGallery(element, attribute, descriptions, imageID, captionID, seconds) {
-  const keys = Object.keys(descriptions);
-  const buttons = [...element.querySelectorAll(`[${attribute}]`)];
-  const image = document.getElementById(imageID);
-  let current = -1;
-  const state = cycle(element, seconds * 1000 * keys.length, elapsed => {
-    const index = Math.floor(elapsed / (seconds * 1000));
-    element.style.setProperty('--progress', `${(elapsed % (seconds * 1000)) / (seconds * 10)}%`);
-    if (index === current) return;
-    current = index;
-    const key = keys[index];
-    buttons.forEach(button => {
-      const selected = button.getAttribute(attribute) === key;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    image.src = `assets/screenshots/${attribute === 'data-style' ? 'overlay-' : ''}${key}.png`;
-    image.alt = `${descriptions[key]} Actual interface with fictional sample content.`;
-    document.getElementById(captionID).textContent = descriptions[key];
-    if (attribute === 'data-view') document.getElementById('tour-counter').textContent = `0${index + 1} / 06`;
-    animateImage(image);
-  });
-  buttons.forEach(button => button.addEventListener('click', () => {
-    state.elapsed = keys.indexOf(button.getAttribute(attribute)) * seconds * 1000;
-    state.holdUntil = performance.now() + 10000;
-    state.render(state.elapsed);
-  }));
-}
-createGallery(document.querySelector('.overlay-section'), 'data-style', styleDescriptions, 'style-image', 'style-description', 4.5);
-createGallery(document.getElementById('app-tour'), 'data-view', views, 'tour-image', 'tour-description', 5.5);
-
-const observer = new IntersectionObserver(entries => {
+/* ---------- Scroll reveals ---------- */
+const revealer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
-    entry.target.classList.toggle('in-view', entry.isIntersecting);
-    const state = cycles.find(item => item.element === entry.target);
-    if (state) state.visible = entry.isIntersecting;
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in');
+    revealer.unobserve(entry.target);
   });
 }, { threshold: .12 });
-cycles.forEach(state => observer.observe(state.element));
-document.querySelectorAll('.hero-visual, .steps, .screen-card').forEach(element => observer.observe(element));
-let previous = performance.now();
-setInterval(() => {
+$$('.reveal').forEach(element => revealer.observe(element));
+
+/* ---------- The dictation stage ---------- */
+const stage = $('#stage');
+const key = $('#key');
+const docBody = $('#doc-body');
+const status = $('#stage-status');
+const hintTitle = $('#hint-title');
+const hintBody = $('#hint-body');
+const liveTargets = $$('[data-live]', stage);
+const timeTargets = $$('[data-time]', stage);
+const countTarget = $('[data-count]', stage);
+
+const phrases = [
+  'Let’s keep the first version simple: one shortcut, a clear interface, and everything running on this Mac.',
+  'Hey team, the prototype is ready for a look. I left a few notes on the interaction and the keyboard shortcuts.',
+  'Remind me to send the draft on Friday, and to thank Maya for catching that bug.',
+  'The best ideas show up when my hands are busy, so now I just say them out loud.'
+].map(phrase => phrase.split(' '));
+
+const barCount = 72;
+const barsElement = $('#bars');
+const bars = Array.from({ length: barCount }, () => barsElement.appendChild(document.createElement('i')));
+const miniElement = $('[data-mini]', stage);
+const minis = Array.from({ length: 22 }, () => miniElement.appendChild(document.createElement('i')));
+const levels = new Float32Array(barCount);
+
+const sim = { state: 'idle', auto: false, words: [], phrase: 0, index: 0, startedAt: 0, nextWordAt: 0, lastWordAt: 0 };
+let stageVisible = false;
+let lastInteraction = -Infinity;
+let nextAutoAt = performance.now() + 1800;
+let stepTimer = 0;
+
+const hints = {
+  idle: ['Hold the key.', 'On screen, or the real Right ⌥ on your keyboard. Esc cancels.'],
+  rec: ['Listening…', 'Keep holding. Let go when the thought is finished.'],
+  done: ['Pasted.', 'Cleaned up and dropped at the cursor. Hold again for another.']
+};
+function setState(state) {
+  sim.state = state;
+  stage.dataset.state = state;
+  status.textContent = state === 'rec' ? 'Dictating' : state === 'done' ? 'Inserted' : 'Standing by';
+  key.classList.toggle('down', state === 'rec');
+}
+function setStep(step, hintKey) {
+  stage.dataset.step = String(step);
+  [hintTitle.textContent, hintBody.textContent] = hints[hintKey];
+  $$('.steps li').forEach(item => item.classList.toggle('on', item.dataset.n === String(step)));
+}
+function renderWords() {
+  const words = sim.words;
+  const html = words.length
+    ? `${words.slice(0, -1).join(' ')} <b>${words[words.length - 1]}</b>`
+    : '<span class="waiting">Listening…</span>';
+  liveTargets.forEach(target => { target.innerHTML = html; });
+  countTarget.textContent = `${words.length} word${words.length === 1 ? '' : 's'}`;
+}
+function renderTime(now) {
+  const seconds = Math.floor((now - sim.startedAt) / 1000);
+  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  timeTargets.forEach(target => { if (target.textContent !== text) target.textContent = text; });
+}
+function tidy(words) {
+  let text = words.join(' ').replace(/[,:;]$/, '');
+  if (!/[.!?]$/.test(text)) text += '.';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+function paste(text) {
+  const paragraph = document.createElement('p');
+  paragraph.className = 'fresh';
+  paragraph.textContent = text;
+  docBody.appendChild(paragraph);
+  while (docBody.children.length > 2) docBody.firstElementChild.remove();
+}
+function start(auto = false) {
+  if (sim.state === 'rec') return;
+  clearTimeout(stepTimer);
   const now = performance.now();
-  const delta = Math.min(now - previous, 250);
-  previous = now;
-  if (paused || document.hidden) return;
-  cycles.forEach(state => {
-    if (!state.visible || now < state.holdUntil || state.element.matches(':focus-within')) return;
-    state.elapsed = (state.elapsed + delta) % state.duration;
-    state.render(state.elapsed);
-  });
-}, 100);
+  Object.assign(sim, { auto, words: [], index: 0, startedAt: now, nextWordAt: now + 420, lastWordAt: now });
+  setState('rec');
+  setStep(2, 'rec');
+  renderWords();
+  renderTime(now);
+}
+function stop(cancelled = false) {
+  if (sim.state !== 'rec') return;
+  nextAutoAt = performance.now() + 3200;
+  if (cancelled || !sim.words.length) {
+    setState('idle');
+    setStep(1, 'idle');
+    return;
+  }
+  paste(tidy(sim.words));
+  sim.phrase = (sim.phrase + 1) % phrases.length;
+  setState('done');
+  setStep(3, 'done');
+  stepTimer = setTimeout(() => { setState('idle'); setStep(1, 'idle'); }, 2600);
+}
+function userStart() { lastInteraction = performance.now(); start(false); }
+function userStop(cancelled) { lastInteraction = performance.now(); stop(cancelled); }
+
+key.addEventListener('pointerdown', event => {
+  if (event.button > 0) return;
+  key.setPointerCapture(event.pointerId);
+  userStart();
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => key.addEventListener(type, () => { if (!sim.auto) userStop(false); }));
+key.addEventListener('contextmenu', event => event.preventDefault());
+key.addEventListener('keydown', event => {
+  if ((event.code === 'Space' || event.code === 'Enter') && !event.repeat) { event.preventDefault(); userStart(); }
+});
+key.addEventListener('keyup', event => {
+  if (event.code === 'Space' || event.code === 'Enter') { event.preventDefault(); userStop(false); }
+});
+addEventListener('keydown', event => {
+  if (event.code === 'AltRight' && !event.repeat && stageVisible) userStart();
+  if (event.code === 'Escape' && sim.state === 'rec') userStop(true);
+});
+addEventListener('keyup', event => { if (event.code === 'AltRight') userStop(false); });
+addEventListener('blur', () => { if (!sim.auto) stop(true); });
+$$('[data-cancel]', stage).forEach(button => button.addEventListener('click', () => userStop(true)));
+$$('[data-finish]', stage).forEach(button => button.addEventListener('click', () => userStop(false)));
+
+$$('.pills button', stage).forEach(button => button.addEventListener('click', () => {
+  stage.dataset.style = button.dataset.style;
+  $$('.pills button', stage).forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  lastInteraction = performance.now() - 14000;
+}));
+
+new IntersectionObserver(([entry]) => {
+  stageVisible = entry.isIntersecting;
+  if (!stageVisible && sim.auto) stop(true);
+}, { threshold: .35 }).observe(stage);
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const recording = sim.state === 'rec';
+  if (recording) {
+    renderTime(now);
+    const phrase = phrases[sim.phrase];
+    if (sim.index < phrase.length && now >= sim.nextWordAt) {
+      sim.words.push(phrase[sim.index++]);
+      sim.lastWordAt = now;
+      sim.nextWordAt = now + 170 + Math.random() * 190 + (/[,.:]$/.test(sim.words[sim.words.length - 1]) ? 260 : 0);
+      renderWords();
+    }
+    if (sim.auto && sim.index >= phrase.length && now - sim.lastWordAt > 900) stop(false);
+  } else if (!paused && stageVisible && sim.state === 'idle' && now > nextAutoAt && now - lastInteraction > 16000) {
+    start(true);
+  }
+  const speaking = recording && now - sim.lastWordAt < 520;
+  for (let i = 0; i < barCount; i++) {
+    const envelope = .35 + .65 * Math.sin((i / (barCount - 1)) * Math.PI);
+    const target = speaking ? (.12 + Math.random() * .88) * envelope : recording ? .06 + Math.random() * .05 : .035;
+    levels[i] += (target - levels[i]) * (speaking ? .34 : .16);
+    bars[i].style.transform = `scaleY(${levels[i].toFixed(3)})`;
+  }
+  minis.forEach((mini, i) => { mini.style.transform = `scaleY(${Math.max(.12, levels[i * 3 + 3]).toFixed(3)})`; });
+}
+setStep(1, 'idle');
+renderWords();
+requestAnimationFrame(frame);
+
+/* ---------- App tour ---------- */
+const tour = $('#tour');
+const tourImage = $('#tour-image');
+const tabs = $$('[data-view]', tour);
+const alts = {
+  home: 'Home workspace with a waveform, fictional dictations, and local usage statistics.',
+  history: 'History screen listing fictional past dictations.',
+  insights: 'Insights screen showing local dictation statistics.',
+  dictionary: 'Dictionary screen mapping spoken terms to their preferred spellings.',
+  snippets: 'Snippets screen showing fictional phrase expansions.',
+  settings: 'Settings screen with shortcut, microphone, and model choices.'
+};
+let tourIndex = 0;
+let tourVisible = false;
+let tourHoldUntil = 0;
+function showView(index) {
+  tourIndex = index;
+  const view = tabs[index].dataset.view;
+  tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+  tourImage.src = `assets/screenshots/${view}.png`;
+  tourImage.alt = alts[view];
+  if (!paused) tourImage.animate(
+    [{ opacity: .3, transform: 'translateY(10px) scale(.992)' }, { opacity: 1, transform: 'none' }],
+    { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' }
+  );
+}
+tabs.forEach((tab, index) => tab.addEventListener('click', () => {
+  tourHoldUntil = performance.now() + 20000;
+  showView(index);
+}));
+new IntersectionObserver(([entry]) => { tourVisible = entry.isIntersecting; }, { threshold: .3 }).observe(tour);
+setInterval(() => {
+  if (paused || document.hidden || !tourVisible || performance.now() < tourHoldUntil || tour.matches(':hover, :focus-within')) return;
+  showView((tourIndex + 1) % tabs.length);
+}, 5200);
+
+/* ---------- Navigation ---------- */
+const navBar = $('.nav');
+const onScroll = () => navBar.classList.toggle('scrolled', scrollY > 24);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* ---------- Theme ---------- */
+const themeToggle = $('#theme-toggle');
+const themeMeta = $('meta[name="theme-color"]');
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
+  themeMeta.content = theme === 'light' ? '#f3eee4' : '#110f0c';
+}
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', theme); } catch (error) { /* private mode: the choice just lasts for this visit */ }
+  applyTheme(theme);
+});
+systemLight.addEventListener('change', event => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (error) { /* ignore */ }
+  if (!saved) applyTheme(event.matches ? 'light' : 'dark');
+});
+applyTheme(document.documentElement.dataset.theme || 'dark');

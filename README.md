@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/social-card.png" alt="justwisper — Your voice. Your words. Your Mac. Local voice dictation for macOS." width="1200">
+  <img src="site/assets/social-card.png" alt="justwisper — Just say it. Voice dictation for Mac that runs on your Mac." width="1200">
 </p>
 
 <p align="center">

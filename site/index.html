@@ -3,80 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>justwisper — Your voice. Your words. Your Mac.</title>
-  <meta name="description" content="Free, open-source voice dictation for macOS. Hold Right Option, speak, and paste your words into the app you're using. Transcription stays on your Mac.">
-  <meta name="theme-color" content="#eee9df">
-  <meta property="og:title" content="justwisper — Your voice. Your words. Your Mac.">
+  <title>justwisper — Just say it.</title>
+  <meta name="description" content="Free, open-source voice dictation for macOS. Hold Right Option, speak, and your words land in the app you're using. Transcription stays on your Mac.">
+  <meta name="theme-color" content="#110f0c">
+  <meta property="og:title" content="justwisper — Just say it.">
   <meta property="og:description" content="A small Mac app for turning thoughts into text. Local transcription. No account. Open source.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://dhirajcdry.github.io/justwisper/assets/social-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Fraunces-VF.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="navigation shell">
-  <a class="brand" href="#" aria-label="justwisper home"><span class="mark" aria-hidden="true">w<i></i></span>justwisper<span class="edition">FOR MAC</span></a>
-  <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#inside">Inside the app</a><a href="https://github.com/dhirajcdry/justwisper">GitHub ↗</a></nav>
-  <a class="button small" href="#download">Get justwisper <span>↓</span></a>
+
+<header class="nav">
+  <div class="shell nav-inner">
+    <a class="brand" href="#" aria-label="justwisper home"><span class="mark" aria-hidden="true">w<i></i></span>justwisper</a>
+    <nav class="nav-end" aria-label="Main navigation">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <a class="button small solid" href="#download">Download <span aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
 </header>
+
 <main id="main">
   <section class="hero shell">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span> LOCAL VOICE DICTATION / OPEN SOURCE</p>
-      <h1>Your voice.<br>Your words.<br><em>Your Mac.</em></h1>
-      <p class="intro">A little less typing.<br>A little more thinking out loud.</p>
-      <p class="hero-detail">Hold a key, say what’s on your mind, and put it into words. Transcribed on your Mac, ready for the app you’re using.</p>
-      <div class="actions"><a class="button orange" href="#download">Download for macOS <span>↓</span></a><a class="text-link" href="#how">See how it works <span>↗</span></a></div>
-      <p class="fine">Apple Silicon · macOS 14+ · Free, MIT licensed</p>
-    </div>
-    <figure class="hero-visual">
-      <div class="specimen-label"><span>01 / THE WORKSPACE</span><span>NATIVE SWIFTUI</span></div>
-      <div class="app-frame"><div class="window-top" aria-hidden="true"><i></i><i></i><i></i><span>justwisper</span></div><img src="assets/screenshots/home.png" width="4480" height="2960" alt="The actual justwisper Home screen with a waveform, sample dictations, and local usage statistics." fetchpriority="high"></div>
-      <div class="overlay-float"><span class="annotation">A small bar. Then, your words.</span><img src="assets/screenshots/overlay-galley.png" width="2120" height="472" alt="The compact Galley overlay showing a sample dictation."></div>
-      <figcaption>Actual app interface · fictional sample content</figcaption>
-    </figure>
-  </section>
-  <div class="principles"><div class="shell"><span><b>01</b> Transcribed on your Mac</span><span><b>02</b> No account to create</span><span><b>03</b> Yours to inspect &amp; change</span></div></div>
-  <section class="section shell" id="how">
-    <div class="section-heading"><p class="eyebrow">THE EVERYDAY LOOP</p><h2>Think it.<br>Say it. <em>Keep going.</em></h2><p>No new editor to live in. Focus a text field in your usual app, then let your voice do the typing.</p></div>
-    <div class="steps">
-      <article><span class="step-number">01</span><kbd>Right ⌥</kbd><h3>Hold to talk.</h3><p>Press and hold Right Option. The floating bar appears while you speak.</p></article>
-      <article><span class="step-number">02</span><div class="mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Let the thought out.</h3><p>See a live preview. Your Mac runs the speech model locally.</p></article>
-      <article><span class="step-number">03</span><span class="done-glyph" aria-hidden="true">↵</span><h3>Release to insert.</h3><p>A final pass cleans up your words and pastes them at your cursor.</p></article>
-    </div>
-    <div class="walkthrough" id="walkthrough" data-step="0">
-      <div class="walkthrough-top"><span class="eyebrow">A QUICK LOOK</span><span class="auto-label"><span class="dot"></span> HOLD · SPEAK · RELEASE</span></div>
-      <div class="demo-stage">
-        <div class="demo-note"><div class="note-meta"><span>UNTITLED NOTE</span><span>LOCAL DRAFT</span></div><p class="note-title">A thought for tomorrow</p><p id="demo-text" class="note-text">More time making things.</p><span class="note-cursor" aria-hidden="true"></span></div>
-        <div class="demo-callout"><span id="demo-count" class="eyebrow">01 / HOLD</span><h3 id="demo-title">A shortcut for<br>your train of thought.</h3><p id="demo-description">Hold Right Option to start a dictation.</p><kbd id="demo-key">Right ⌥</kbd></div>
-        <img class="demo-overlay" src="assets/screenshots/overlay-galley.png" width="2120" height="472" alt="Actual recording overlay, shown with sample text.">
+    <h1 class="rise" style="--d:0">Just <em>say</em> it.</h1>
+    <div class="hero-row rise" style="--d:1">
+      <p class="lede">Hold a key. Say what’s on your mind. Let go, and it’s typed into whatever app you were already in.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#download">Download for macOS <span aria-hidden="true">↓</span></a>
+        <p class="fine">Apple Silicon · macOS 14+ · MIT licensed</p>
       </div>
-      <div class="demo-bottom"><span>Illustrated walkthrough · sample content · no audio</span><span>Double-tap Right ⌥ for hands-free. Esc to cancel.</span></div>
     </div>
   </section>
-  <section class="privacy-section" id="privacy"><div class="shell privacy-layout"><div><p class="eyebrow">A SMALL APP. A SIMPLE BOUNDARY.</p><h2>Your thoughts<br>stay <em>on your Mac.</em></h2></div><div class="privacy-copy"><p>Your microphone audio is transcribed locally with WhisperKit and Core ML. No account, no subscription, no app telemetry.</p><p>Models and tokenizer files download during setup. Once cached, dictation works offline. Your transcript history lives locally, too.</p><a class="text-link" href="https://github.com/dhirajcdry/justwisper/blob/main/docs/PRIVACY.md">Read exactly what’s stored <span>↗</span></a></div><div class="privacy-facts"><span><b>LOCAL</b>Speech recognition</span><span><b>OFFLINE</b>After model setup</span><span><b>OPEN</b>Source you can read</span></div></div></section>
+
+  <section class="stage-section shell" id="try" aria-labelledby="try-title">
+    <h2 class="visually-hidden" id="try-title">Try the shortcut</h2>
+    <div class="stage rise" id="stage" data-state="idle" data-style="galley" data-step="1" style="--d:2">
+      <div class="stage-top">
+        <span class="label"><span class="rec-dot"></span><span id="stage-status">Standing by</span></span>
+        <div class="pills" role="group" aria-label="Overlay style">
+          <button type="button" data-style="galley" aria-pressed="true">Galley</button>
+          <button type="button" data-style="column" aria-pressed="false">Column</button>
+          <button type="button" data-style="ticker" aria-pressed="false">Ticker</button>
+          <button type="button" data-style="caption" aria-pressed="false">Caption</button>
+        </div>
+      </div>
+
+      <div class="bars" id="bars" aria-hidden="true"></div>
+
+      <div class="doc" aria-live="polite">
+        <div class="doc-meta"><span>Untitled note</span><span>Any app. Any text field.</span></div>
+        <p class="doc-title">A thought for tomorrow</p>
+        <div class="doc-body" id="doc-body"><p>Spend less time typing and more time making things.</p></div>
+      </div>
+
+      <div class="overlays" aria-hidden="true">
+        <div class="ov ov-galley">
+          <span class="ov-rec"></span><span class="ov-time" data-time>0:00</span><i class="ov-rule"></i>
+          <span class="ov-text"><span class="live" data-live></span></span><i class="ov-rule"></i>
+          <span class="ov-btn" data-cancel>✕</span><span class="ov-btn go" data-finish>✓</span>
+        </div>
+        <div class="ov ov-column">
+          <div class="ovc-head"><span><span class="ov-rec"></span>Dictating</span><span class="mini" data-mini></span></div>
+          <div class="ovc-body"><span class="live" data-live></span><i class="caret"></i></div>
+          <div class="ovc-foot"><span><span data-count>0 words</span> · <span data-time>0:00</span></span><span class="ovc-btns"><span class="ov-btn" data-cancel>✕</span><span class="ov-btn go" data-finish>✓</span></span></div>
+        </div>
+        <div class="ov ov-ticker"><span class="ov-rec"></span><span class="ov-time" data-time>0:00</span><span class="ov-text"><span class="live" data-live></span></span></div>
+        <div class="ov ov-caption"><span class="ov-text"><span class="live" data-live></span></span></div>
+      </div>
+
+      <div class="stage-bottom">
+        <button type="button" class="keycap" id="key" aria-label="Hold to try a sample dictation">
+          <span class="keycap-top"><small>right</small><b>⌥</b><small>option</small></span>
+        </button>
+        <p class="stage-hint"><b id="hint-title">Hold the key.</b><span id="hint-body">On screen, or the real Right&nbsp;⌥ on your keyboard. Esc cancels.</span></p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li data-n="1"><span class="step-n">01</span><h3>Hold to talk.</h3><p>Press and hold Right Option in any app. A small overlay appears while you speak.</p></li>
+      <li data-n="2"><span class="step-n">02</span><h3>Let the thought out.</h3><p>Watch a live preview as you go. The speech model runs right here on your Mac.</p></li>
+      <li data-n="3"><span class="step-n">03</span><h3>Release to insert.</h3><p>A final pass tidies your words and pastes them at your cursor. Double-tap for hands-free.</p></li>
+    </ol>
+  </section>
+
+  <section class="paper" id="privacy">
+    <div class="shell paper-grid">
+      <div class="reveal">
+        <p class="label">A small app. A simple boundary.</p>
+        <h2>What you say<br>stays <em>in the room.</em></h2>
+        <p class="paper-copy">Your microphone audio is transcribed locally with WhisperKit and Core ML. No account, no subscription, no app telemetry. Models download once during setup; after that, dictation works offline.</p>
+        <a class="link" href="https://github.com/dhirajcdry/justwisper/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener">Read exactly what’s stored <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="art art-room reveal" role="img" aria-label="Linocut illustration: a person dictating at a desk in a small house, with the sound waves staying inside its walls while a cat sleeps on the rug."><i class="ink"></i><i class="hue"></i></figure>
+      <dl class="ledger reveal">
+        <div><dt>Audio sent to a server</dt><dd>None</dd></div>
+        <div><dt>Accounts to create</dt><dd>0</dd></div>
+        <div><dt>App telemetry</dt><dd>None</dd></div>
+        <div><dt>Speech recognition</dt><dd>On device</dd></div>
+        <div><dt>After model setup</dt><dd>Works offline</dd></div>
+        <div><dt>Transcript history</dt><dd>Local, erasable</dd></div>
+        <div><dt>Source code</dt><dd>Open, MIT</dd></div>
+      </dl>
+    </div>
+  </section>
+
   <section class="section shell" id="inside">
-    <div class="section-heading"><p class="eyebrow">MORE THAN A MICROPHONE BUTTON</p><h2>Make it sound<br><em>like you.</em></h2><p>A native workspace for your words, the names you use, and the things you say again and again.</p></div>
-    <div class="screens-grid">
-      <figure><div class="screen-card"><img src="assets/screenshots/dictionary.png" alt="The Dictionary screen mapping spoken terms to WhisperKit, SwiftUI, and justwisper." width="4480" height="2960" loading="lazy"></div><figcaption><b>Your vocabulary, spelled your way.</b><span>Teach it names, project terms, and the words that standard dictation gets wrong.</span></figcaption></figure>
-      <figure><div class="screen-card"><img src="assets/screenshots/snippets.png" alt="The Snippets screen showing fictional sign-off and status-update expansions." width="4480" height="2960" loading="lazy"></div><figcaption><b>Say a little. Write the whole thing.</b><span>Turn a short spoken trigger into a saved phrase or a multi-line template.</span></figcaption></figure>
+    <div class="heading reveal">
+      <p class="label">More than a microphone button</p>
+      <h2>Make it sound <em>like you.</em></h2>
+      <p>A native workspace for your words, the names you use, and the things you say again and again.</p>
     </div>
-    <div class="app-tour" id="app-tour">
-      <div class="tour-heading"><div><p class="eyebrow">TAKE A LOOK AROUND</p><h3>A home for every word.</h3></div><span class="tour-counter" id="tour-counter">01 / 06</span></div>
-      <div class="tour-controls" role="group" aria-label="Explore app screens"><button type="button" data-view="home" aria-pressed="true" class="active"><span>01</span>Home</button><button type="button" data-view="history" aria-pressed="false" class=""><span>02</span>History</button><button type="button" data-view="insights" aria-pressed="false" class=""><span>03</span>Insights</button><button type="button" data-view="dictionary" aria-pressed="false" class=""><span>04</span>Dictionary</button><button type="button" data-view="snippets" aria-pressed="false" class=""><span>05</span>Snippets</button><button type="button" data-view="settings" aria-pressed="false" class=""><span>06</span>Settings</button></div><figure class="tour-preview"><img id="tour-image" src="assets/screenshots/home.png" width="4480" height="2960" loading="lazy" alt="Home workspace with fictional dictations."><figcaption id="tour-description">Home — ready for your next thought.</figcaption></figure><div class="tour-progress" aria-hidden="true"><i></i></div>
+
+    <div class="tour reveal" id="tour">
+      <div class="tour-tabs" role="group" aria-label="Explore app screens">
+        <button type="button" data-view="home" aria-pressed="true"><span>01</span><b>Home</b><em>Ready for your next thought.</em></button>
+        <button type="button" data-view="history" aria-pressed="false"><span>02</span><b>History</b><em>Find, copy, and reinsert your words.</em></button>
+        <button type="button" data-view="insights" aria-pressed="false"><span>03</span><b>Insights</b><em>Your local dictation habits.</em></button>
+        <button type="button" data-view="dictionary" aria-pressed="false"><span>04</span><b>Dictionary</b><em>Names and terms, spelled your way.</em></button>
+        <button type="button" data-view="snippets" aria-pressed="false"><span>05</span><b>Snippets</b><em>A short phrase becomes a longer one.</em></button>
+        <button type="button" data-view="settings" aria-pressed="false"><span>06</span><b>Settings</b><em>Model, shortcut, and overlay.</em></button>
+      </div>
+      <figure class="tour-screen">
+        <img id="tour-image" src="assets/screenshots/home.png" width="4480" height="2960" loading="lazy" alt="Home workspace with fictional dictations.">
+        <figcaption>Actual app interface · fictional sample content</figcaption>
+      </figure>
     </div>
-    <p class="sample-note">Screenshots use fictional examples. No personal dictation history is shown.</p>
-    <div class="feature-lines"><article><span>↶</span><div><h3>A history you can use.</h3><p>Find, copy, or reinsert a previous dictation. Erase your local history from Insights.</p></div></article><article><span>⌘</span><div><h3>A style for each app.</h3><p>Pin formatting modes to your apps. Optional Apple Intelligence polish is available on supported Macs.</p></div></article><article><span>↩</span><div><h3>Room to change your mind.</h3><p>Esc cancels a take. A brief undo window lets you recover an accidental cancellation.</p></div></article></div>
-    <div class="overlay-section"><div><p class="eyebrow">FOUR WAYS TO FOLLOW ALONG</p><h2>A little presence.<br><em>Your kind of quiet.</em></h2><p>Choose a compact bar, an editorial card, a slim ticker, or a proof sheet. Drag it where it feels right.</p><div class="style-controls" role="group" aria-label="Choose an overlay preview"><button type="button" class="active" data-style="galley" aria-pressed="true">Galley</button><button type="button" data-style="column" aria-pressed="false">Column</button><button type="button" data-style="ticker" aria-pressed="false">Ticker</button><button type="button" data-style="proof" aria-pressed="false">Proof</button></div></div><figure class="overlay-specimen"><span class="specimen-label">02 / THE FLOATING OVERLAY</span><img id="style-image" src="assets/screenshots/overlay-galley.png" alt="Galley: a compact floating dictation bar with sample text." width="2120" height="472" loading="lazy"><figcaption id="style-description">Galley — the compact everyday bar.</figcaption></figure></div>
+
+    <div class="features">
+      <article class="reveal"><span class="glyph">Aa</span><h3>Your vocabulary, spelled your way.</h3><p>Teach it names, project terms, and the words standard dictation gets wrong.</p></article>
+      <article class="reveal"><span class="glyph">¶</span><h3>Say a little. Write the whole thing.</h3><p>Turn a short spoken trigger into a saved phrase or a multi-line template.</p></article>
+      <article class="reveal"><span class="glyph">“”</span><h3>A history you can use.</h3><p>Find, copy, or reinsert a previous dictation. Erase it all from Insights.</p></article>
+      <article class="reveal"><span class="glyph">⌘</span><h3>A style for each app.</h3><p>Pin formatting modes to your apps. Optional Apple Intelligence polish on supported Macs.</p></article>
+      <article class="reveal"><span class="glyph">esc</span><h3>Room to change your mind.</h3><p>Esc cancels a take. A brief undo window recovers an accidental cancellation.</p></article>
+      <article class="reveal"><span class="glyph">◐</span><h3>Your kind of quiet.</h3><p>Four overlay styles, from a compact bar to bare floating words. Drag it where it feels right.</p></article>
+    </div>
   </section>
-  <section class="download-section section" id="download"><div class="shell download-grid"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Give your<br>keyboard <em>a break.</em></h2><p class="intro">Free to use. Open to make better.</p><a class="button orange" href="https://github.com/dhirajcdry/justwisper/releases/tag/v0.2.0">Get the macOS release <span>↓</span></a><p class="fine">Early beta · Apple Silicon · macOS 14+</p><a class="text-link" href="https://github.com/dhirajcdry/justwisper#build-from-source">Prefer to build it yourself? ↗</a></div><div class="install"><h3>A few things before the first word.</h3><ol><li><b>Move it to Applications.</b><span>Download the DMG from GitHub Releases, open it, and drag justwisper into Applications.</span></li><li><b>Approve the first launch.</b><span>The community build is not notarized. After opening it, use System Settings → Privacy &amp; Security → Open Anyway if macOS blocks it. <a href="https://support.apple.com/en-us/102445">Apple’s guide ↗</a></span></li><li><b>Grant access. Let the model load.</b><span>Allow Microphone and Accessibility. The first setup downloads a speech model and tokenizer files; later launches reuse the cache.</span></li></ol><a class="text-link" href="https://github.com/dhirajcdry/justwisper/blob/main/docs/TROUBLESHOOTING.md">Need a hand getting started? ↗</a></div></div></section>
-  <section class="section shell faq-section"><div><p class="eyebrow">THE PRACTICAL QUESTIONS</p><h2>Before you<br><em>press Option.</em></h2></div><div class="faq"><details><summary>Does it work offline?</summary><p>Yes, after the selected model and tokenizer files finish downloading. Choosing a model you haven’t used before needs internet again. Transcription itself runs on your Mac.</p></details><details><summary>Does it reload every time?</summary><p>After a full quit, the model loads back into memory from disk. Closing the window keeps the menu-bar app and model available. Cached model files don’t need downloading again.</p></details><details><summary>Which languages does it support?</summary><p>Tiny, Base, and Small are English models. The Turbo option is multilingual. Accuracy and speed depend on your model, language, microphone, and Mac.</p></details><details><summary>Will it paste into every app?</summary><p>It uses macOS Accessibility, with a clipboard-based paste fallback. Most ordinary text fields work; secure fields and some apps may block insertion. Your completed transcript remains available to copy from History.</p></details><details><summary>Is this Wispr Flow?</summary><p>No. justwisper is an independent, open-source project inspired by the convenience of push-to-talk dictation. It is not affiliated with Wispr Flow, Apple, or OpenAI.</p></details></div></section>
-  <section class="maker shell"><div class="mark large" aria-hidden="true">w<i></i></div><div><p class="eyebrow">BUILT BY DHIRAJ CHAUDHARY</p><h2>Small tools are worth caring about.</h2><p>justwisper is an independent project, built in SwiftUI and shared under the MIT license. Try it, report a rough edge, or help make the next version better.</p></div><a class="button" href="https://github.com/dhirajcdry/justwisper">Explore the source <span>↗</span></a></section>
+
+  <section class="download" id="download">
+    <div class="shell download-grid">
+      <div class="reveal">
+        <p class="label">Ready when you are</p>
+        <h2>Give your keyboard <em>a break.</em></h2>
+        <p class="lede">Free to use. Open to make better.</p>
+        <a class="button primary big" href="https://github.com/dhirajcdry/justwisper/releases/tag/v0.2.0" target="_blank" rel="noopener">Get the macOS release <span aria-hidden="true">↓</span></a>
+        <p class="fine">Early beta · Apple Silicon · macOS 14+</p>
+        <a class="link" href="https://github.com/dhirajcdry/justwisper#build-from-source" target="_blank" rel="noopener">Prefer to build it yourself? <span aria-hidden="true">↗</span></a>
+        <figure class="art art-hammock" role="img" aria-label="Linocut illustration: a keyboard in sunglasses relaxing in a hammock between two palm trees at sunset."><i class="ink"></i><i class="hue"></i></figure>
+      </div>
+      <div class="install reveal">
+        <h3>A few things before the first word.</h3>
+        <ol>
+          <li><b>Move it to Applications.</b><span>Download the DMG from GitHub Releases, open it, and drag justwisper into Applications.</span></li>
+          <li><b>Approve the first launch.</b><span>The community build is not notarized. After opening it, use System Settings → Privacy &amp; Security → Open Anyway if macOS blocks it. <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple’s guide ↗</a></span></li>
+          <li><b>Grant access. Let the model load.</b><span>Allow Microphone and Accessibility. The first setup downloads a speech model and tokenizer files; later launches reuse the cache.</span></li>
+        </ol>
+        <a class="link" href="https://github.com/dhirajcdry/justwisper/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Need a hand getting started? <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section shell faq-grid" id="faq">
+    <div class="reveal"><p class="label">The practical questions</p><h2>Before you <em>press Option.</em></h2></div>
+    <div class="faq reveal">
+      <details><summary>Does it work offline?</summary><p>Yes, after the selected model and tokenizer files finish downloading. Choosing a model you haven’t used before needs internet again. Transcription itself runs on your Mac.</p></details>
+      <details><summary>Does it reload every time?</summary><p>After a full quit, the model loads back into memory from disk. Closing the window keeps the menu-bar app and model available. Cached model files don’t need downloading again.</p></details>
+      <details><summary>Which languages does it support?</summary><p>Tiny, Base, and Small are English models. The Turbo option is multilingual. Accuracy and speed depend on your model, language, microphone, and Mac.</p></details>
+      <details><summary>Will it paste into every app?</summary><p>It pastes at your cursor, which needs the macOS Accessibility permission. Most ordinary text fields work; secure fields and some apps may block insertion. Your completed transcript remains available to copy from History.</p></details>
+      <details><summary>Is this Wispr Flow?</summary><p>No. justwisper is an independent, open-source project inspired by the convenience of push-to-talk dictation. It is not affiliated with Wispr Flow, Apple, or OpenAI.</p></details>
+    </div>
+  </section>
+
+  <section class="maker shell reveal">
+    <div><p class="label">Built by Dhiraj Chaudhary</p><h2>Small tools are worth caring about.</h2><p>justwisper is an independent project, built in SwiftUI and shared under the MIT license. Try it, report a rough edge, or help make the next version better.</p>
+    <a class="button" href="https://github.com/dhirajcdry/justwisper" target="_blank" rel="noopener">Explore the source <span aria-hidden="true">↗</span></a></div>
+    <figure class="art art-tools" role="img" aria-label="Linocut illustration: a carving gouge, screwdriver, pencil and hammer laid in a row, with a small vintage microphone among them."><i class="ink"></i><i class="hue"></i></figure>
+  </section>
 </main>
-<div class="motion-toolbar shell"><span>Actual interface · sample content · illustrated motion</span><button type="button" id="motion-toggle" aria-pressed="false">Pause motion</button></div>
-<footer class="shell"><a class="brand" href="#">justwisper<span class="dot"></span></a><p>Your voice. Your words. Your Mac.</p><div><a href="https://github.com/dhirajcdry/justwisper/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/dhirajcdry/justwisper/blob/main/LICENSE">MIT license</a><a href="https://github.com/dhirajcdry">Dhiraj ↗</a></div></footer>
+
+<footer>
+  <div class="shell footer-row">
+    <p>Your voice. Your words. Your Mac.</p>
+    <div class="footer-links">
+      <a href="https://github.com/dhirajcdry/justwisper" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <p class="wordmark" aria-hidden="true">justwisper</p>
+</footer>
 </body>
 </html>

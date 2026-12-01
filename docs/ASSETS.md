@@ -11,11 +11,12 @@ The public images render the actual SwiftUI interface with fictional sample cont
 | `site/assets/screenshots/dictionary.png` | Sample custom vocabulary |
 | `site/assets/screenshots/history.png`, `insights.png`, `settings.png` | More native app views in the automatic tour |
 | `site/assets/screenshots/snippets.png` | Sample phrase expansions |
-| `site/assets/screenshots/overlay-*.png` | All four real floating overlay views |
+| `site/assets/screenshots/overlay-*.png` | Real floating overlay views, used in the README |
+| `site/assets/art/*.jpg` | Three linocut-style spot illustrations for the website, made with an AI image generator. Decorative only; they do not depict the app |
 | `site/assets/walkthrough.gif` | Three-step illustrated shortcut loop for GitHub |
 | `site/assets/walkthrough.mp4` | The same silent walkthrough in a smaller video format |
 
-The walkthrough uses a simplified note editor and the actual overlay image. Its step durations are editorial pacing, not measured transcription latency.
+The website's "hold the key" demo and the walkthrough frames captured from it use a simplified note editor and an HTML illustration of the four overlay styles (Galley, Column, Ticker, Caption) with sample words. The page never requests the microphone. Step durations are editorial pacing, not measured transcription latency.
 
 ## Render the native screenshots
 
