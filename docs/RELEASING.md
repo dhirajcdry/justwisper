@@ -41,7 +41,7 @@ The static site is in `site/`. The prepared workflow runs **only when manually r
 
 1. In GitHub repository Settings → Pages, select **GitHub Actions** as the source.
 2. Run **Deploy Pages** from Actions on the reviewed branch.
-3. Check the resulting deployment and the mobile layout. The expected project URL is `https://dhirajcdry.github.io/justwisper/`.
+3. Check the resulting deployment and the mobile layout. The expected URL is `https://justwisper.app/`.
 4. Set the repository's Website field to the confirmed live URL. If using another domain, update social image URLs in `site/index.html` and configure DNS separately.
 
 The landing page's Download buttons lead to the latest GitHub Release. Publish the intended release before announcing the site.
