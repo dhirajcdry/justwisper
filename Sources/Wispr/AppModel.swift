@@ -81,6 +81,8 @@ enum Screen: String, CaseIterable {
 final class AppModel: ObservableObject {
     @Published var state: AppState = .loading { didSet { syncOverlay() } }
     @Published var transcript: String = ""
+    /// The onboarding "try it" box is showing: keep the words there.
+    var isTrying = false
     @Published var logLines: [String] = []
     @Published var autoPaste: Bool = true
     @Published var modelName: String = "small.en" {
@@ -611,7 +613,8 @@ final class AppModel: ObservableObject {
                     history.insert(Dictation(text: text, date: Date(), duration: duration,
                                              latency: latency, appName: target?.localizedName), at: 0)
                     log(String(format: "Transcribed %d words in %.1fs.", text.split(whereSeparator: { $0.isWhitespace }).count, latency))
-                    if autoPaste { insertionResult = await paste(text, into: target) }
+                    // We never paste into our own window; the try-it box shows `transcript`.
+                    if autoPaste, !(isTrying && NSApp.isActive) { insertionResult = await paste(text, into: target) }
                     playCue(.done)
                 }
             } catch {

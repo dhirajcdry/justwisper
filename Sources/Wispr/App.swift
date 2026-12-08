@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 @main
 struct WisprApp: App {
@@ -22,11 +23,14 @@ struct WisprApp: App {
                 Button("Retry model load") { model.retryModelLoad() }
             }
             Divider()
+            if model.hasOnboarded, !model.micGranted || !model.accessibilityGranted {
+                Button("Finish setup…") { model.nav = .home; MainWindow.show() }
+            }
             Button("Show justwisper") { MainWindow.show() }
             Divider()
             Button("Quit justwisper") { NSApplication.shared.terminate(nil) }
         } label: {
-            StatusLabel(icon: model.statusIcon)
+            StatusLabel(model: model)
         }
     }
 }
@@ -65,6 +69,14 @@ enum MainWindow {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Once set up, launch quietly into the menu bar. The window stays for
+    /// first run and for anything that still needs a permission.
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard UserDefaults.standard.bool(forKey: "hasOnboarded"), AXIsProcessTrusted(),
+              AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else { return }
+        DispatchQueue.main.async { MainWindow.window?.close() }
+    }
+
     /// Finder / Spotlight on the running app: always show the window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { MainWindow.show() }
@@ -76,13 +88,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Menu bar icon. Also hands `openWindow` to `MainWindow` so the window can be
+/// Menu bar icon. Starts the model (the window may never appear) and hands `openWindow` to `MainWindow` so the window can be
 /// recreated after it's been closed.
 private struct StatusLabel: View {
-    let icon: NSImage
+    @ObservedObject var model: AppModel
     @Environment(\.openWindow) private var openWindow
     var body: some View {
-        Image(nsImage: icon)
-            .onAppear { MainWindow.reopen = { openWindow(id: "main") } }
+        Image(nsImage: model.statusIcon)
+            .onAppear {
+                MainWindow.reopen = { openWindow(id: "main") }
+                model.start()
+            }
     }
 }

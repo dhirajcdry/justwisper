@@ -7,22 +7,33 @@ struct OnboardingView: View {
     @Environment(\.colorScheme) private var scheme
     /// On by default; nothing is registered until onboarding is finished.
     @State private var openAtLogin = true
+    /// Second page: one practice dictation before the app itself.
+    @State private var trying = false
 
     private var ready: Bool { model.micGranted && model.accessibilityGranted && model.modelReady }
 
     var body: some View {
         let c = Palette.current(scheme)
+        Group {
+            if trying { tryPage(c) } else { setupPage(c) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(c.paper)
+    }
+
+    private func setupPage(_ c: Palette) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 40)
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 10) {
                     Eyebrow(text: "PRIVATE · ON-DEVICE", color: c.sig)
-                    Text("Welcome to\njustwisper.")
-                        .font(F.extrabold(52)).tracking(-2).foregroundStyle(c.ink)
+                    Text("Welcome to justwisper.")
+                        .font(F.extrabold(40)).tracking(-1.4).foregroundStyle(c.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Hold \(model.triggerKey.name) and speak — your words are transcribed and polished entirely on this Mac, then dropped into whatever you're typing in. Nothing leaves the device.")
                         .font(F.regular(16)).foregroundStyle(c.ink2)
                         .frame(maxWidth: 480, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(spacing: 0) {
@@ -43,21 +54,12 @@ struct OnboardingView: View {
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(c.line)))
 
                 HStack(spacing: 16) {
-                    Button {
-                        if openAtLogin { model.setLaunchAtLogin(true) }
-                        model.finishOnboarding()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Text(ready ? "Start dictating" : "Continue anyway")
-                                .font(F.semibold(15))
-                            Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
-                        }
-                        // On the vermillion CTA use white; on the neutral ink
-                        // button use paper — otherwise it's white-on-cream in dark.
-                        .foregroundStyle(ready ? .white : c.paper)
-                        .padding(.horizontal, 22).frame(height: 48)
-                        .background(RoundedRectangle(cornerRadius: 9).fill(ready ? c.sig : c.ink))
-                    }.buttonStyle(.plain)
+                    // On the vermillion CTA use white; on the neutral ink
+                    // button use paper — otherwise it's white-on-cream in dark.
+                    primaryButton(ready ? "Try it" : "Continue anyway",
+                                  fill: ready ? c.sig : c.ink, text: ready ? .white : c.paper) {
+                        trying = true
+                    }
 
                     if ready {
                         Text("You're all set.")
@@ -75,8 +77,50 @@ struct OnboardingView: View {
             .padding(.horizontal, 40)
             Spacer(minLength: 40)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(c.paper)
+    }
+
+    private func tryPage(_ c: Palette) -> some View {
+        let words = model.isRecording ? model.partialText : model.transcript
+        let hint = !model.modelReady ? "Loading the speech model…"
+            : model.isRecording ? "Listening…"
+            : model.isBusy ? "Transcribing…"
+            : "Your words will appear here."
+        return VStack(alignment: .leading, spacing: 20) {
+            Eyebrow(text: "ONE PRACTICE RUN", color: c.sig)
+            Text("Try it.").font(F.extrabold(44)).tracking(-1.6).foregroundStyle(c.ink)
+            Text("Hold \(model.triggerKey.name), say a sentence, then let go.")
+                .font(F.regular(16)).foregroundStyle(c.ink2)
+            ScrollView {
+                Text(words.isEmpty ? hint : words)
+                    .font(F.regular(18)).foregroundStyle(words.isEmpty ? c.ink3 : c.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(20)
+            }
+            .frame(height: 160)
+            .background(RoundedRectangle(cornerRadius: 10).fill(c.panel)
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(c.line)))
+            primaryButton("Start dictating", fill: c.sig, text: .white) {
+                if openAtLogin { model.setLaunchAtLogin(true) }
+                model.finishOnboarding()
+            }
+        }
+        .frame(maxWidth: 560, alignment: .leading)
+        .padding(.horizontal, 40)
+        .onAppear { model.isTrying = true }
+        .onDisappear { model.isTrying = false }
+    }
+
+    private func primaryButton(_ title: String, fill: Color, text: Color,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title).font(F.semibold(15))
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
+            }
+            .foregroundStyle(text)
+            .padding(.horizontal, 22).frame(height: 48)
+            .background(RoundedRectangle(cornerRadius: 9).fill(fill))
+        }.buttonStyle(.plain)
     }
 
     private func step(index: String, title: String, subtitle: String, done: Bool,
