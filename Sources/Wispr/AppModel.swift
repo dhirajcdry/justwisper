@@ -614,7 +614,7 @@ final class AppModel: ObservableObject {
                                              latency: latency, appName: target?.localizedName), at: 0)
                     log(String(format: "Transcribed %d words in %.1fs.", text.split(whereSeparator: { $0.isWhitespace }).count, latency))
                     // We never paste into our own window; the try-it box shows `transcript`.
-                    if autoPaste, !(isTrying && NSApp.isActive) { insertionResult = await paste(text, into: target) }
+                    if autoPaste, !(isTrying && MainWindow.window?.isVisible == true) { insertionResult = await paste(text, into: target) }
                     playCue(.done)
                 }
             } catch {

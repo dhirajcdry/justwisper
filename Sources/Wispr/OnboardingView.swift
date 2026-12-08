@@ -81,7 +81,10 @@ struct OnboardingView: View {
 
     private func tryPage(_ c: Palette) -> some View {
         let words = model.isRecording ? model.partialText : model.transcript
-        let hint = !model.modelReady ? "Loading the speech model…"
+        var failed = false
+        if case .error = model.state { failed = true }
+        let hint = failed ? "The speech model didn't load. Retry from the menu bar icon."
+            : !model.modelReady ? model.statusText
             : model.isRecording ? "Listening…"
             : model.isBusy ? "Transcribing…"
             : "Your words will appear here."
@@ -99,6 +102,11 @@ struct OnboardingView: View {
             .frame(height: 160)
             .background(RoundedRectangle(cornerRadius: 10).fill(c.panel)
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(c.line)))
+            // A percentage while downloading; loading from disk reports none,
+            // so the bar just keeps moving. Hidden (not removed) once ready.
+            ProgressView(value: model.downloadProgress)
+                .progressViewStyle(.linear).tint(c.sig)
+                .opacity(model.modelReady || failed ? 0 : 1)
             primaryButton("Start dictating", fill: c.sig, text: .white) {
                 if openAtLogin { model.setLaunchAtLogin(true) }
                 model.finishOnboarding()
@@ -106,8 +114,16 @@ struct OnboardingView: View {
         }
         .frame(maxWidth: 560, alignment: .leading)
         .padding(.horizontal, 40)
-        .onAppear { model.isTrying = true }
-        .onDisappear { model.isTrying = false }
+        // Stay in front for the practice run, below the flow bar.
+        .onAppear {
+            model.isTrying = true
+            MainWindow.window?.level = .floating
+            MainWindow.show()
+        }
+        .onDisappear {
+            model.isTrying = false
+            MainWindow.window?.level = .normal
+        }
     }
 
     private func primaryButton(_ title: String, fill: Color, text: Color,
