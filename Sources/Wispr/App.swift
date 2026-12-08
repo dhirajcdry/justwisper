@@ -65,7 +65,7 @@ enum MainWindow {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// Dock icon / Finder / Spotlight on the running app: always show the window.
+    /// Finder / Spotlight on the running app: always show the window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { MainWindow.show() }
         return false
