@@ -94,6 +94,24 @@ final class HotkeyMonitorTests: XCTestCase {
         monitor.onStop = {} // release the test closure's capture
     }
 
+    func testSpaceWhileHeldKeepsRecordingUntilNextTap() {
+        let monitor = HotkeyMonitor()
+        var latch = false
+        var stops = 0
+        monitor.onHandsFreeChange = { latch = $0 }
+        monitor.onStop = { stops += 1 }
+        XCTAssertFalse(monitor.spacePressed()) // an ordinary space is left alone
+        send(monitor, 1, true)
+        XCTAssertTrue(monitor.spacePressed())
+        send(monitor, 2, false) // letting go no longer stops
+        drain()
+        XCTAssertTrue(latch)
+        XCTAssertEqual(stops, 0)
+        send(monitor, 3, true)
+        drain()
+        XCTAssertEqual(stops, 1)
+    }
+
     func testChosenKeyReplacesRightOption() {
         let monitor = HotkeyMonitor()
         monitor.key = .rightCommand
