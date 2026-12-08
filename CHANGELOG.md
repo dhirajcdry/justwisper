@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.2.0 — prepared for release
+## 0.3.0 — 2026-12-08
+
+- Choose the dictation key: Right Option (default), Right Command, Right Control, or fn.
+- Press Space while holding the key to keep dictating, with a tip on the floating bar.
+- Run from the menu bar with a smaller icon and no Dock icon; after setup, launch without opening the window.
+- Practice dictation at the end of onboarding, with model progress, and an Open at login switch (on by default).
+- Add "Finish setup…" to the menu when a permission is missing; show style settings only when AI rewrite is on.
+- Repair a partly downloaded model instead of failing to load it.
+- Correct the docs: text is inserted through the clipboard and ⌘V.
+
+## 0.2.0 — 2026-09-30
 
 ### Reliability
 

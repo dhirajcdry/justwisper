@@ -33,7 +33,7 @@ History is ordinary local JSON, not app-level encrypted storage. Its protection 
 ## Permissions and insertion
 
 - **Microphone:** captures audio for a dictation.
-- **Accessibility:** supports the global shortcut and text insertion into another app.
+- **Accessibility:** supports the global shortcut and text insertion into another app. While the dictation key is held, the app also watches key presses so it can catch Space and keep it from reaching the other app; those keys are not recorded.
 
 The app tracks the most recently active external app to choose an insertion target. Every insertion, including reinserting from History, temporarily puts the transcript on the system clipboard and posts a ⌘V paste shortcut. Accessibility permission lets the app post that shortcut; it does not write into the destination's text fields directly.
 
