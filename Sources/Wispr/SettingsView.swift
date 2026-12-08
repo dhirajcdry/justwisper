@@ -16,7 +16,15 @@ struct SettingsView: View {
                         .padding(.bottom, 2)
 
                     card(c) {
-                        settingRow("Shortcut", "Hold Right ⌥ to talk · double-tap for hands-free", c) { EmptyView() }
+                        settingRow("Shortcut", model.triggerKey == .fn
+                                   ? "Set Keyboard settings ▸ “Press 🌐 key to” to Do Nothing"
+                                   : "Hold \(model.triggerKey.name) to talk · double-tap for hands-free", c) {
+                            Picker("", selection: $model.triggerKey) {
+                                ForEach(TriggerKey.allCases) { key in Text(key.name).tag(key) }
+                            }
+                            .labelsHidden().frame(width: 130).tint(c.ink)
+                            .disabled(model.isRecording)
+                        }
                         divider(c)
                         settingRow("Microphone", "\(model.micName) · built-in preferred", c) { EmptyView() }
                         divider(c)

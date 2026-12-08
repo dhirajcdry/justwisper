@@ -129,6 +129,10 @@ final class AppModel: ObservableObject {
     }
     @Published var aiStatus: AIFormatter.Availability = .notSupported
 
+    @Published var triggerKey: TriggerKey {
+        didSet { defaults.set(triggerKey.rawValue, forKey: "triggerKey"); hotkey.key = triggerKey }
+    }
+
     // The overlay's look (Galley/Column/Ticker/Caption). syncOverlay() applies a
     // change live if the bar happens to be on screen.
     @Published var flowStyle: FlowBarStyle {
@@ -191,6 +195,7 @@ final class AppModel: ObservableObject {
         formatMode = FormatMode(rawValue: d.string(forKey: "formatMode") ?? "") ?? .auto
         flowStyle = FlowBarStyle(stored: d.string(forKey: "flowStyle") ?? "") ?? .galley
         hasOnboarded = d.bool(forKey: "hasOnboarded")
+        triggerKey = TriggerKey(rawValue: d.string(forKey: "triggerKey") ?? "") ?? .rightOption
         vocab = preview ? [] : (Persist.load([VocabEntry].self, from: "dictionary.json") ?? [])
         snippets = preview ? [] : (Persist.load([SnippetEntry].self, from: "snippets.json") ?? [])
         appStyles = preview ? [] : (Persist.load([AppStyleEntry].self, from: "appstyles.json") ?? [])
@@ -354,9 +359,10 @@ final class AppModel: ObservableObject {
         hotkey.onHandsFreeChange = { [weak self] on in
             guard let self, self.isRecording else { return }
             self.handsFree = on
-            self.log(on ? "Hands-free on — tap Right ⌥ to stop." : "Hands-free off.")
+            self.log(on ? "Hands-free on — tap \(self.triggerKey.name) to stop." : "Hands-free off.")
         }
         hotkey.onCancel = { [weak self] in self?.cancelRecording() }   // ESC
+        hotkey.key = triggerKey
         hotkey.start()
 
         Task { await loadModel() }
@@ -386,7 +392,7 @@ final class AppModel: ObservableObject {
             downloadProgress = nil
             modelReady = true
             state = .idle
-            log(String(format: "Model ready in %.2fs. Hold Right ⌥ to talk, or double-tap for hands-free.", Date().timeIntervalSince(loadStarted)))
+            log(String(format: "Model ready in %.2fs. Hold %@ to talk, or double-tap for hands-free.", Date().timeIntervalSince(loadStarted), triggerKey.name))
             // Warm the inference path in the background so the FIRST dictation
             // is as fast as every later one (first ANE pass is the slow one).
             Task { [engine] in await engine.warmUp() }
@@ -428,14 +434,14 @@ final class AppModel: ObservableObject {
         return .ready
     }
 
-    /// A click on the idle mark starts a hands-free take — tap Right ⌥ (or ✓)
+    /// A click on the idle mark starts a hands-free take — tap the trigger (or ✓)
     /// to stop, exactly like a double-tap.
     func startHandsFreeFromIndicator() {
         beginRecording()
         guard isRecording else { return }
         hotkey.latch()
         handsFree = true
-        log("Hands-free on (from the indicator) — tap Right ⌥ to stop.")
+        log("Hands-free on (from the indicator) — tap \(triggerKey.name) to stop.")
     }
 
     // MARK: - Recording

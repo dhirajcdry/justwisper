@@ -18,7 +18,7 @@ struct OnboardingView: View {
                     Text("Welcome to\njustwisper.")
                         .font(F.extrabold(52)).tracking(-2).foregroundStyle(c.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Hold Right ⌥ and speak — your words are transcribed and polished entirely on this Mac, then dropped into whatever you're typing in. Nothing leaves the device.")
+                    Text("Hold \(model.triggerKey.name) and speak — your words are transcribed and polished entirely on this Mac, then dropped into whatever you're typing in. Nothing leaves the device.")
                         .font(F.regular(16)).foregroundStyle(c.ink2)
                         .frame(maxWidth: 480, alignment: .leading)
                 }
