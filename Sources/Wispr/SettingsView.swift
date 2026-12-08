@@ -38,7 +38,7 @@ struct SettingsView: View {
                             toggle($model.soundCues, c)
                         }
                         divider(c)
-                        settingRow("Launch at login", "Start justwisper automatically", c) {
+                        settingRow("Open at login", "Start justwisper automatically", c) {
                             toggle(Binding(get: { model.launchAtLogin },
                                            set: { model.setLaunchAtLogin($0) }), c)
                         }
@@ -113,13 +113,14 @@ struct SettingsView: View {
                                    "Optional tone-matched rewrite — slower. \(model.aiStatus.blurb)", c) {
                             toggle($model.aiFormatting, c)
                         }
-                        divider(c)
-                        settingRow("Style", "How your words get shaped", c) {
-                            Picker("", selection: $model.formatMode) {
-                                ForEach(FormatMode.allCases) { m in Text(m.label).tag(m) }
+                        if model.aiFormatting {
+                            divider(c)
+                            settingRow("Style", "How your words get shaped", c) {
+                                Picker("", selection: $model.formatMode) {
+                                    ForEach(FormatMode.allCases) { m in Text(m.label).tag(m) }
+                                }
+                                .labelsHidden().frame(width: 190).tint(c.ink)
                             }
-                            .labelsHidden().frame(width: 190).tint(c.ink)
-                            .disabled(!model.aiFormatting)
                         }
                         divider(c)
                         settingRow("Remove fillers", "Strip um, uh, you know…", c) {
@@ -131,11 +132,12 @@ struct SettingsView: View {
                         }
                     }
 
-                    Text("PER-APP STYLE")
-                        .font(F.mono(12)).tracking(1.6).foregroundStyle(c.ink2)
+                    if model.aiFormatting {
+                        Text("PER-APP STYLE")
+                            .font(F.mono(12)).tracking(1.6).foregroundStyle(c.ink2)
 
-                    card(c) { perAppStyles(c) }
-                        .opacity(model.aiFormatting ? 1 : 0.55)
+                        card(c) { perAppStyles(c) }
+                    }
 
                     Text("PERMISSIONS")
                         .font(F.mono(12)).tracking(1.6).foregroundStyle(c.ink2)
