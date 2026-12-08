@@ -5,6 +5,8 @@ import SwiftUI
 struct OnboardingView: View {
     @ObservedObject var model: AppModel
     @Environment(\.colorScheme) private var scheme
+    /// On by default; nothing is registered until onboarding is finished.
+    @State private var openAtLogin = true
 
     private var ready: Bool { model.micGranted && model.accessibilityGranted && model.modelReady }
 
@@ -41,7 +43,10 @@ struct OnboardingView: View {
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(c.line)))
 
                 HStack(spacing: 16) {
-                    Button { model.finishOnboarding() } label: {
+                    Button {
+                        if openAtLogin { model.setLaunchAtLogin(true) }
+                        model.finishOnboarding()
+                    } label: {
                         HStack(spacing: 8) {
                             Text(ready ? "Start dictating" : "Continue anyway")
                                 .font(F.semibold(15))
@@ -58,6 +63,12 @@ struct OnboardingView: View {
                         Text("You're all set.")
                             .font(F.mono(12)).tracking(0.6).foregroundStyle(c.ink3)
                     }
+
+                    Spacer()
+                    Toggle(isOn: $openAtLogin) {
+                        Text("Open at login").font(F.semibold(14)).foregroundStyle(c.ink)
+                    }
+                    .toggleStyle(.switch).tint(c.sig)
                 }
             }
             .frame(maxWidth: 560, alignment: .leading)
