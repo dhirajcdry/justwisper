@@ -35,7 +35,9 @@ History is ordinary local JSON, not app-level encrypted storage. Its protection 
 - **Microphone:** captures audio for a dictation.
 - **Accessibility:** supports the global shortcut and text insertion into another app.
 
-The app tracks the most recently active external app to choose an insertion target. It first tries Accessibility insertion. The fallback temporarily puts the transcript on the system clipboard and posts a paste shortcut. The app snapshots readable clipboard items and their formats before replacing them, then restores them only if nothing else has been copied in the meantime. If it cannot safely snapshot the clipboard, insertion fails without replacing it. Clipboard managers may retain the transcript.
+The app tracks the most recently active external app to choose an insertion target. Every insertion, including reinserting from History, temporarily puts the transcript on the system clipboard and posts a ⌘V paste shortcut. Accessibility permission lets the app post that shortcut; it does not write into the destination's text fields directly.
+
+The app snapshots readable clipboard items and their formats before replacing them. Shortly after the transcript is read from the clipboard, it restores them, unless something else has been copied in the meantime. If nothing reads the transcript within about two seconds, it is left on the clipboard so you can paste it yourself, and your previous clipboard contents are not restored. If the app cannot safely snapshot the clipboard, insertion fails without replacing it. Clipboard managers and other software that reads the clipboard may see or retain the transcript.
 
 Once text is inserted, the destination app's storage, sync, and privacy behavior apply.
 
