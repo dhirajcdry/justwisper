@@ -51,26 +51,39 @@ actor WhisperEngine: TranscriptionEngine {
         try FileManager.default.createDirectory(at: modelsDirectory, withIntermediateDirectories: true)
 
         let cachedFolder = ModelCache.cachedFolder(for: model, in: modelsDirectory)
-        let folder: URL
-        if let cachedFolder {
-            folder = cachedFolder
-        } else {
-            folder = try await WhisperKit.download(variant: model, downloadBase: modelsDirectory) { p in
+        let directory = modelsDirectory
+        func download() async throws -> URL {
+            try await WhisperKit.download(variant: model, downloadBase: directory) { p in
                 progress(p.fractionCompleted)
             }
         }
+        func load(_ folder: URL, prewarm: Bool) async throws -> WhisperKit {
+            try await WhisperKit(WhisperKitConfig(
+                model: model,
+                modelFolder: folder.path,
+                tokenizerFolder: directory.appendingPathComponent("Tokenizers", isDirectory: true),
+                prewarm: prewarm,
+                load: true,
+                download: false
+            ))
+        }
 
-        let config = WhisperKitConfig(
-            model: model,
-            modelFolder: folder.path,
-            tokenizerFolder: modelsDirectory.appendingPathComponent("Tokenizers", isDirectory: true),
-            // Tiny/Base/Small can load directly on repeat launches. Keep the
-            // memory-saving load/unload pass for first loads and larger models.
-            prewarm: cachedFolder == nil || !["tiny.en", "base.en", "small.en"].contains(model),
-            load: true,
-            download: false
-        )
-        let pipe = try await WhisperKit(config)
+        let pipe: WhisperKit
+        if let cachedFolder {
+            do {
+                // Tiny/Base/Small can load directly on repeat launches. Keep the
+                // memory-saving load/unload pass for first loads and larger models.
+                pipe = try await load(cachedFolder, prewarm: !["tiny.en", "base.en", "small.en"].contains(model))
+            } catch {
+                // An interrupted download can leave every model folder in place
+                // but files missing. Downloading again fetches only those. If
+                // that fails too (offline), report why the model didn't load.
+                guard let folder = try? await download() else { throw error }
+                pipe = try await load(folder, prewarm: true)
+            }
+        } else {
+            pipe = try await load(try await download(), prewarm: true)
+        }
         self.pipe = pipe
         self.loadedModel = model
         progress(1)
