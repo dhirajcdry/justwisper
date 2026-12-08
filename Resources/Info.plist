@@ -21,7 +21,7 @@
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
-    <false/>
+    <true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>justwisper listens to your microphone while you hold the dictation key, and transcribes it on-device.</string>
     <key>NSHighResolutionCapable</key>
