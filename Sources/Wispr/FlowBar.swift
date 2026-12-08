@@ -525,7 +525,7 @@ struct FlowBar: View {
         Image(systemName: "infinity")
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(color)
-            .help("Hands-free — tap Right ⌥ to stop")
+            .help("Hands-free — tap \(model.triggerKey.name) to stop")
     }
 
     private func divider(_ color: Color) -> some View {

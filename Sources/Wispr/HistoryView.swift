@@ -23,7 +23,7 @@ struct HistoryView: View {
                     .padding(.bottom, 24)
 
                     if model.history.isEmpty {
-                        Text("No dictations yet. Hold Right ⌥ anywhere and speak.")
+                        Text("No dictations yet. Hold \(model.triggerKey.name) anywhere and speak.")
                             .font(F.regular(16)).foregroundStyle(c.ink3)
                             .padding(.vertical, 30)
                     } else {

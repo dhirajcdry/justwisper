@@ -100,7 +100,7 @@ struct HomeView: View {
             Spacer()
             Button { model.toggleRecording() } label: {
                 VStack(alignment: .trailing, spacing: 8) {
-                    KeyCap(label: model.isRecording ? "Recording…  ■" : "Hold  Right ⌥",
+                    KeyCap(label: model.isRecording ? "Recording…  ■" : "Hold  \(model.triggerKey.name)",
                            active: model.isRecording, c: c)
                     Text("HOLD TO TALK — ANY APP")
                         .font(F.mono(10)).tracking(1.6).foregroundStyle(c.ink3)
@@ -189,7 +189,7 @@ struct HomeView: View {
             .padding(.bottom, 6)
 
             if model.history.isEmpty {
-                Text("Nothing yet — hold Right ⌥ and speak.")
+                Text("Nothing yet — hold \(model.triggerKey.name) and speak.")
                     .font(F.regular(15)).foregroundStyle(c.ink3)
                     .padding(.vertical, 18)
             } else {

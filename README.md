@@ -89,6 +89,8 @@ If the supported first-launch flow doesn’t work, see [Troubleshooting](docs/TR
 | Move the overlay | Drag it |
 | Reset overlay position | Double-click the overlay, or reset it in Settings |
 
+Right ⌥ is the default. In Settings you can switch the trigger to Right ⌘, Right ⌃, or fn.
+
 The trigger is the **right-hand Option key**, not the right mouse button. Keep the app running in the menu bar to keep the model in memory.
 
 ### Choose a model

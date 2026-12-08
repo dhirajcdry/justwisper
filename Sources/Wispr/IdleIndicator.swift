@@ -3,7 +3,7 @@ import AppKit
 
 /// What the always-on mark is saying.
 enum IndicatorStatus: Equatable {
-    case ready       // hold Right ⌥ to talk
+    case ready       // hold the trigger to talk
     case loading     // the speech model is still loading — don't talk yet
     case attention   // a permission is missing or the model failed
 }
@@ -16,7 +16,7 @@ final class IndicatorHover: ObservableObject {
 }
 
 /// The small always-on mark that says "justwisper is here and listening for
-/// Right ⌥". It sits exactly where the flow bar appears — wherever the user
+/// the trigger key". It sits exactly where the flow bar appears — wherever the user
 /// dragged it — so the bar grows out of the same spot when dictation starts.
 ///
 /// A separate panel from the flow bar: it never takes clicks outside the pill
@@ -252,8 +252,8 @@ private struct IndicatorPill: View {
     private func hint(_ status: IndicatorStatus) -> Text {
         switch status {
         case .ready:
-            // The mono face has no proper ⌥ — set just that glyph in the system font.
-            return Text("hold ") + Text("⌥").font(.system(size: 10.5, weight: .medium)) + Text(" or click")
+            // The mono face has no proper ⌥ or ⌘ — set the key in the system font.
+            return Text("hold ") + Text(model.triggerKey.symbol).font(.system(size: 10.5, weight: .medium)) + Text(" or click")
         case .loading: return Text("loading model…")
         case .attention: return Text("needs setup")
         }

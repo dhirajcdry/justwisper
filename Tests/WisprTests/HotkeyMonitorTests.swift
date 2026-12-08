@@ -94,6 +94,19 @@ final class HotkeyMonitorTests: XCTestCase {
         monitor.onStop = {} // release the test closure's capture
     }
 
+    func testChosenKeyReplacesRightOption() {
+        let monitor = HotkeyMonitor()
+        monitor.key = .rightCommand
+        var starts = 0
+        monitor.onStart = { starts += 1 }
+        send(monitor, 1, true) // Right Option no longer triggers
+        drain()
+        XCTAssertEqual(starts, 0)
+        send(monitor, 2, true, key: .rightCommand)
+        drain()
+        XCTAssertEqual(starts, 1)
+    }
+
     func testDuplicateDownDoesNotResetHoldDuration() {
         let monitor = HotkeyMonitor()
         var starts = 0
@@ -114,15 +127,15 @@ final class HotkeyMonitorTests: XCTestCase {
     }
 
     private func send(_ monitor: HotkeyMonitor, _ timestamp: TimeInterval,
-                      _ right: Bool, left: Bool = false) {
-        var flags: UInt = right ? 0x40 : 0 // NX_DEVICERALTKEYMASK
+                      _ right: Bool, left: Bool = false, key: TriggerKey = .rightOption) {
+        var flags: UInt = right ? key.flag : 0
         if left { flags |= 0x20 } // NX_DEVICELALTKEYMASK
         if left || right { flags |= NSEvent.ModifierFlags.option.rawValue }
         let event = NSEvent.keyEvent(with: .flagsChanged, location: .zero,
                                     modifierFlags: .init(rawValue: flags),
                                     timestamp: timestamp, windowNumber: 0,
                                     context: nil, characters: "", charactersIgnoringModifiers: "",
-                                    isARepeat: false, keyCode: 61)!
+                                    isARepeat: false, keyCode: key.keyCode)!
         monitor.handleForTesting(event)
     }
 }

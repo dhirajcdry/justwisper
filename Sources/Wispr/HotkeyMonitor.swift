@@ -1,6 +1,44 @@
 import AppKit
 
-/// Triggers dictation from the Right Option key (keyCode 61) three ways — like Wispr Flow:
+/// The modifier keys that can trigger dictation. Modifiers only: they type
+/// nothing on their own, so watching them never leaks a character into an app.
+enum TriggerKey: String, CaseIterable, Identifiable {
+    case rightOption, rightCommand, rightControl, fn
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .rightOption: return "⌥"
+        case .rightCommand: return "⌘"
+        case .rightControl: return "⌃"
+        case .fn: return "fn"
+        }
+    }
+
+    var name: String { self == .fn ? "fn" : "Right \(symbol)" }
+
+    var keyCode: UInt16 {
+        switch self {
+        case .rightOption: return 61
+        case .rightCommand: return 54
+        case .rightControl: return 62
+        case .fn: return 63
+        }
+    }
+
+    /// The device-specific bit that is set while this exact key is down.
+    var flag: UInt {
+        switch self {
+        case .rightOption: return 0x40
+        case .rightCommand: return 0x10
+        case .rightControl: return 0x2000
+        case .fn: return NSEvent.ModifierFlags.function.rawValue
+        }
+    }
+}
+
+/// Triggers dictation from one modifier key (Right Option by default) three ways — like Wispr Flow:
 ///   • Hold        → push-to-talk: records while held, stops on release.
 ///   • Quick tap    → a brief take that stops on its own after the double-tap window.
 ///   • Double-tap  → hands-free:   latches recording on; a single tap stops it.
@@ -38,13 +76,12 @@ final class HotkeyMonitor {
     // local + global monitors both see the same event). Use the event's
     // monotonic timestamp rather than callback wall-clock time.
     private var downTimestamp: TimeInterval = 0
-    private var lastRightEventTimestamp: TimeInterval?
+    private var lastEventTimestamp: TimeInterval?
     private var tapReleaseTimestamp: TimeInterval?
     private var consumeNextUp = false     // swallow the release that goes with a stop-tap
     private var pendingStop: DispatchWorkItem?
 
-    /// keyCode 61 == Right Option. (Left Option is 58.)
-    private let keyCode: UInt16 = 61
+    var key = TriggerKey.rightOption { didSet { reset() } }
     private let holdThreshold: TimeInterval = 0.3   // held longer than this = push-to-talk
     private let doubleTapGap: TimeInterval = 0.4    // max gap between taps for a double-tap
 
@@ -80,12 +117,12 @@ final class HotkeyMonitor {
         cancelPendingStop()
         phase = .idle
         consumeNextUp = false
-        lastRightEventTimestamp = nil
+        lastEventTimestamp = nil
         tapReleaseTimestamp = nil
     }
 
     /// Recording was started hands-free from elsewhere (the idle indicator):
-    /// latch, so the next tap of Right ⌥ stops it.
+    /// latch, so the next tap of the trigger stops it.
     func latch() {
         cancelPendingStop()
         phase = .latched
@@ -94,13 +131,13 @@ final class HotkeyMonitor {
     }
 
     private func handle(_ event: NSEvent) {
-        guard event.keyCode == keyCode else { return }
+        guard event.keyCode == key.keyCode else { return }
         // flagsChanged exposes aggregate modifier flags, but the device mask
-        // identifies the right key even when left Option is held. Deduplicate
+        // identifies the exact key even when its left twin is held. Deduplicate
         // repeated delivery of the same event by timestamp.
-        if let last = lastRightEventTimestamp, event.timestamp == last { return }
-        lastRightEventTimestamp = event.timestamp
-        if event.modifierFlags.rawValue & 0x40 != 0 {
+        if let last = lastEventTimestamp, event.timestamp == last { return }
+        lastEventTimestamp = event.timestamp
+        if event.modifierFlags.rawValue & key.flag != 0 {
             keyDown(at: event.timestamp)
         } else {
             keyUp(at: event.timestamp)
