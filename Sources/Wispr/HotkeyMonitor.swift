@@ -42,6 +42,7 @@ enum TriggerKey: String, CaseIterable, Identifiable {
 ///   • Hold        → push-to-talk: records while held, stops on release.
 ///   • Quick tap    → a brief take that stops on its own after the double-tap window.
 ///   • Double-tap  → hands-free:   latches recording on; a single tap stops it.
+///   • Hold + Space → hands-free too, without letting go first.
 ///
 /// Uses a global flagsChanged monitor so it works in any app (requires Accessibility).
 ///
@@ -60,6 +61,7 @@ final class HotkeyMonitor {
     private var localMonitor: Any?
     private var escGlobalMonitor: Any?
     private var escLocalMonitor: Any?
+    private var spaceTap: CFMachPort?
     private let escKeyCode: UInt16 = 53
 
     /// The recorder's gesture state. Only these five states exist; every event
@@ -137,10 +139,56 @@ final class HotkeyMonitor {
         // repeated delivery of the same event by timestamp.
         if let last = lastEventTimestamp, event.timestamp == last { return }
         lastEventTimestamp = event.timestamp
-        if event.modifierFlags.rawValue & key.flag != 0 {
+        let down = event.modifierFlags.rawValue & key.flag != 0
+        watchSpace(down)
+        if down {
             keyDown(at: event.timestamp)
         } else {
             keyUp(at: event.timestamp)
+        }
+    }
+
+    // The tap holds an unretained pointer to us.
+    deinit { if let spaceTap { CFMachPortInvalidate(spaceTap) } }
+
+    /// Space has to be swallowed, or ⌥Space types into the app and ⌘Space opens
+    /// Spotlight. Monitors can't do that, so use an event tap, switched on only
+    /// while the trigger is held to stay out of the way of normal typing.
+    private func watchSpace(_ on: Bool) {
+        if spaceTap == nil, on {
+            let callback: CGEventTapCallBack = { _, type, event, info in
+                let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(info!).takeUnretainedValue()
+                if type == .keyDown, event.getIntegerValueField(.keyboardEventKeycode) == 49,
+                   monitor.spacePressed() {
+                    return nil
+                }
+                return Unmanaged.passUnretained(event)
+            }
+            // Needs Accessibility; nil until granted, so try again next press.
+            spaceTap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
+                                         options: .defaultTap,
+                                         eventsOfInterest: 1 << CGEventType.keyDown.rawValue,
+                                         callback: callback,
+                                         userInfo: Unmanaged.passUnretained(self).toOpaque())
+            if let spaceTap {
+                CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, spaceTap, 0), .commonModes)
+            }
+        }
+        if let spaceTap { CGEvent.tapEnable(tap: spaceTap, enable: on) }
+    }
+
+    /// Space while holding the trigger locks recording on. Returns whether the
+    /// key was ours (including repeats once locked).
+    func spacePressed() -> Bool {
+        switch phase {
+        case .holding, .secondDown:
+            phase = .latched
+            emitHandsFree(true)
+            return true
+        case .latched:
+            return true
+        case .idle, .tapPending:
+            return false
         }
     }
 

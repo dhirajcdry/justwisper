@@ -83,7 +83,7 @@ If the supported first-launch flow doesn’t work, see [Troubleshooting](docs/TR
 | Action | Shortcut |
 | --- | --- |
 | Push-to-talk | Hold **Right ⌥**; release to finish |
-| Hands-free | Quickly double-tap **Right ⌥**; tap once to finish |
+| Hands-free | Quickly double-tap **Right ⌥**, or press **Space** while holding it; tap once to finish |
 | Cancel | **Esc** or the overlay’s **×** |
 | Recover a cancelled take | **Undo** during the brief recovery window |
 | Move the overlay | Drag it |

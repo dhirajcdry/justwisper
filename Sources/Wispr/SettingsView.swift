@@ -18,7 +18,7 @@ struct SettingsView: View {
                     card(c) {
                         settingRow("Shortcut", model.triggerKey == .fn
                                    ? "Set Keyboard settings ▸ “Press 🌐 key to” to Do Nothing"
-                                   : "Hold \(model.triggerKey.name) to talk · double-tap for hands-free", c) {
+                                   : "Hold \(model.triggerKey.name) to talk · add Space or double-tap for hands-free", c) {
                             Picker("", selection: $model.triggerKey) {
                                 ForEach(TriggerKey.allCases) { key in Text(key.name).tag(key) }
                             }

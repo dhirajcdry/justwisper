@@ -43,7 +43,20 @@ struct FlowBar: View {
         // Double-click anywhere resets to the default spot.
         .onTapGesture(count: 2) { model.resetOverlayPosition() }
         .simultaneousGesture(moveGesture)
+        // Sits in the transparent margin, so the bar never moves or resizes.
+        .overlay(alignment: .top) {
+            if model.isRecording && !model.handsFree { spaceTip.offset(y: -24) }
+        }
         .padding(30) // transparent room so the soft shadow fully fades (no clip)
+    }
+
+    private var spaceTip: some View {
+        Text("Press Space to keep dictating")
+            .font(F.mono(10.5)).tracking(0.3)
+            .foregroundStyle(Color(hex: 0xEFE9DC))
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(Capsule().fill(Color(hex: 0x1A1712).opacity(0.88)))
+            .fixedSize()
     }
 
     // MARK: - Drag to reposition
