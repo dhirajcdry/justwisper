@@ -46,9 +46,9 @@ Speak for more than a brief tap, in a reasonably quiet environment. Silence can 
 
 ## Text doesn't land in the other app
 
-Focus a normal editable text field before recording. Accessibility must be enabled. Some secure fields or apps don't accept simulated insertion. You can copy the completed transcript from **History** and paste it yourself.
+Focus a normal editable text field before recording. Accessibility must be enabled. Password fields and Secure Keyboard Entry block the paste, and some apps ignore it. You can copy the completed transcript from **History** and paste it yourself.
 
-The clipboard fallback can interact with clipboard managers. “Landed” is used for confirmed Accessibility insertion. The clipboard fallback says “Paste sent” because the app cannot prove the destination accepted that shortcut. The destination app is captured when recording stops, so switching apps while transcription finishes does not silently change the target.
+Text is inserted by putting it on the clipboard and sending ⌘V. “Landed” means the transcript was read from the clipboard. That is a good sign but not proof: a clipboard manager reading it counts too. If you see “Didn't land”, nothing read it; click into a text field and press ⌘V, because the transcript is still on your clipboard. The destination app is captured when recording stops, so switching apps while transcription finishes does not silently change the target.
 
 ## AI polish is unavailable
 

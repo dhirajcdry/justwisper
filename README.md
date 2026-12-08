@@ -106,7 +106,7 @@ Model download sizes and speed vary by variant. The app shows an estimated size 
 
 Audio is captured in memory and processed locally. The app does not intentionally save audio recordings to disk. Completed transcript history, vocabulary, snippets, and per-app formatting rules are stored under `~/Library/Application Support/Wispr/`.
 
-Insertion first uses macOS Accessibility. A clipboard-based paste is the fallback, so clipboard managers may see that text. The destination app controls what happens to text after insertion. Current builds log word counts and timings rather than transcript text. Older logs can contain transcripts; review diagnostics before sharing.
+Every insertion goes through the system clipboard: the app puts the transcript there, sends ⌘V, then restores what you had copied. Clipboard managers may see or keep that text. If nothing reads the paste, the transcript stays on your clipboard so you can paste it yourself. Accessibility permission lets the app send the shortcut. The destination app controls what happens to text after insertion. Current builds log word counts and timings rather than transcript text. Older logs can contain transcripts; review diagnostics before sharing.
 
 [Read the storage and network details →](docs/PRIVACY.md)
 
