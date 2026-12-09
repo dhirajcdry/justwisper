@@ -1,6 +1,6 @@
 import AppKit
 
-/// Custom-drawn menu bar icons: the Wispr waveform mark, in four states.
+/// Custom-drawn menu bar icons: the justwisper waveform mark, in four states.
 /// Template images tint with the menu bar (dark/light, active/inactive) like
 /// native macOS status items; only the recording state carries color.
 enum StatusIcon {

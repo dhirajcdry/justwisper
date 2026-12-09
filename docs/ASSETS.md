@@ -23,11 +23,11 @@ The website's "hold the key" demo and the walkthrough frames captured from it us
 On macOS with the project's Swift toolchain installed:
 
 ```bash
-WISPR_SCREENSHOT_DIR="$PWD/site/assets/screenshots" \
+JUSTWISPER_SCREENSHOT_DIR="$PWD/site/assets/screenshots" \
   swift test --filter ScreenshotTests
 ```
 
-The renderer instantiates `AppModel(preview: true)`. That path starts with empty collections, uses a separate preferences suite, skips persisted dictation reads/writes, and does not start hotkeys, microphone capture, or model preparation. Fixtures live in `Tests/WisprTests/ScreenshotTests.swift`. It renders real SwiftUI views through an AppKit hosting window at 4× resolution and exports lossless PNGs. Full app screenshots are 4480 × 2960 pixels; overlays use the same 4× scale. The renderer sets the SwiftUI display scale and cached text drawing layers to 4× before capture, so text is rasterized at the target resolution rather than enlarging a finished image. Pixel dimensions are asserted during capture.
+The renderer instantiates `AppModel(preview: true)`. That path starts with empty collections, uses a separate preferences suite, skips persisted dictation reads/writes, and does not start hotkeys, microphone capture, or model preparation. Fixtures live in `Tests/justwisperTests/ScreenshotTests.swift`. It renders real SwiftUI views through an AppKit hosting window at 4× resolution and exports lossless PNGs. Full app screenshots are 4480 × 2960 pixels; overlays use the same 4× scale. The renderer sets the SwiftUI display scale and cached text drawing layers to 4× before capture, so text is rasterized at the target resolution rather than enlarging a finished image. Pixel dimensions are asserted during capture.
 
 Normal `swift test` skips screenshot generation unless the environment variable is set.
 

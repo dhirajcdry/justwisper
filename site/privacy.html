@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — justwisper</title>
+  <meta name="description" content="What justwisper stores, what it sends over the network, and the permissions it asks for.">
+  <meta name="theme-color" content="#110f0c">
+  <link rel="canonical" href="https://justwisper.app/privacy.html">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Fraunces-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+</head>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="shell nav-inner">
+    <a class="brand" href="./" aria-label="justwisper home"><span class="mark" aria-hidden="true">w<i></i></span>justwisper</a>
+    <nav class="nav-end" aria-label="Main navigation">
+      <a class="button small solid" href="./#download">Download <span aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="shell prose">
+    <h1>Privacy</h1>
+    <p class="meta">Last updated December 9, 2026</p>
+
+    <p>justwisper turns your speech into text on your Mac. There is no account, no analytics and no tracking, and the developer receives none of your data.</p>
+
+    <h2>Your voice</h2>
+    <p>Audio from your microphone is held in memory while you dictate and converted to text on your Mac. It is not uploaded, and it is not saved as a recording. A cancelled take is kept briefly in memory so you can undo the cancellation.</p>
+
+    <h2>What is saved on your Mac</h2>
+    <p>The app keeps these in its own folder, as ordinary files that are not encrypted by the app:</p>
+    <ul>
+      <li>Your dictation history: the text, date, length and the name of the app it went to. It is limited to the latest 5,000 entries, and <em>Insights → Erase History</em> deletes it.</li>
+      <li>Your dictionary, snippets and per-app style choices.</li>
+      <li>The downloaded speech model and its tokenizer files.</li>
+      <li>Your settings.</li>
+    </ul>
+    <p>Deleting the app removes the app’s own data in the Mac App Store version. Text that was already inserted into other apps belongs to those apps.</p>
+
+    <h2>Network use</h2>
+    <p>The first time you use a speech model, the app downloads it from the WhisperKit model repository and Hugging Face. Those services can see ordinary connection details such as your IP address. After that, dictation works offline. Nothing else is sent anywhere.</p>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li><strong>Microphone</strong> to hear you while the dictation key is held.</li>
+      <li><strong>Input Monitoring</strong> so the app can see the dictation key while another app is in front. It only watches for that key, Space while it is held, and Esc. Other keystrokes are not recorded.</li>
+      <li><strong>Accessibility</strong> (listed there by macOS as the permission to send key presses) so the app can paste your words into the app you are using.</li>
+    </ul>
+
+    <h2>The clipboard</h2>
+    <p>To insert text, the app briefly puts it on the clipboard, presses ⌘V, then restores what you had copied. Clipboard managers may see the text. If nothing takes the paste, the text stays on the clipboard so you can paste it yourself.</p>
+
+    <h2>Optional Apple Intelligence</h2>
+    <p>If you turn on AI rewrite on a supported Mac, your text is polished by Apple’s on-device model. It is off by default and the text does not leave your Mac.</p>
+
+    <h2>Diagnostics</h2>
+    <p>The app writes short status messages, such as word counts and timings, to the macOS system log. It does not intentionally log what you said.</p>
+
+    <h2>Questions</h2>
+    <p>justwisper is open source. You can read exactly what it does at <a href="https://github.com/dhirajcdry/justwisper" target="_blank" rel="noopener">github.com/dhirajcdry/justwisper</a>, and ask questions or report a problem in the <a href="https://github.com/dhirajcdry/justwisper/issues" target="_blank" rel="noopener">issue tracker</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="shell footer-row">
+    <p>Your voice. Your words. Your Mac.</p>
+    <div class="footer-links">
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/dhirajcdry/justwisper" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <p class="wordmark" aria-hidden="true">justwisper</p>
+</footer>
+</body>
+</html>

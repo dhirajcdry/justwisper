@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// The modifier keys that can trigger dictation. Modifiers only: they type
 /// nothing on their own, so watching them never leaks a character into an app.
@@ -27,6 +28,16 @@ enum TriggerKey: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The modifier a hotkey needs so it matches while this key is held.
+    var carbonModifiers: UInt32 {
+        switch self {
+        case .rightOption: return UInt32(optionKey)
+        case .rightCommand: return UInt32(cmdKey)
+        case .rightControl: return UInt32(controlKey)
+        case .fn: return 0
+        }
+    }
+
     /// The device-specific bit that is set while this exact key is down.
     var flag: UInt {
         switch self {
@@ -38,13 +49,13 @@ enum TriggerKey: String, CaseIterable, Identifiable {
     }
 }
 
-/// Triggers dictation from one modifier key (Right Option by default) three ways — like Wispr Flow:
+/// Triggers dictation from one modifier key (Right Option by default) three ways:
 ///   • Hold        → push-to-talk: records while held, stops on release.
 ///   • Quick tap    → a brief take that stops on its own after the double-tap window.
 ///   • Double-tap  → hands-free:   latches recording on; a single tap stops it.
 ///   • Hold + Space → hands-free too, without letting go first.
 ///
-/// Uses a global flagsChanged monitor so it works in any app (requires Accessibility).
+/// Uses a listen-only event tap so it works in any app, sandboxed too (requires Input Monitoring).
 ///
 /// Everything is an explicit `Phase` so the three gestures can't be confused for
 /// one another — the old boolean soup let a plain "tap to stop" be misread as the
@@ -57,11 +68,9 @@ final class HotkeyMonitor {
     /// Fires on Esc — cancel/dismiss the current dictation. No-op if idle.
     var onCancel: () -> Void = {}
 
-    private var globalMonitor: Any?
-    private var localMonitor: Any?
-    private var escGlobalMonitor: Any?
-    private var escLocalMonitor: Any?
-    private var spaceTap: CFMachPort?
+    private var tap: CFMachPort?
+    private var spaceHotKey: EventHotKeyRef?
+    private var hotKeyHandler: EventHandlerRef?
     private let escKeyCode: UInt16 = 53
 
     /// The recorder's gesture state. Only these five states exist; every event
@@ -87,29 +96,34 @@ final class HotkeyMonitor {
     private let holdThreshold: TimeInterval = 0.3   // held longer than this = push-to-talk
     private let doubleTapGap: TimeInterval = 0.4    // max gap between taps for a double-tap
 
+    /// Safe to call repeatedly: does nothing until Input Monitoring is granted,
+    /// then installs the tap once. It sees our own windows' keys too.
     func start() {
-        guard localMonitor == nil else { return }
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handle(event)
+        guard tap == nil, CGPreflightListenEventAccess() else { return }
+        let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue | 1 << CGEventType.keyDown.rawValue)
+        let callback: CGEventTapCallBack = { _, type, event, info in
+            let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(info!).takeUnretainedValue()
+            monitor.receive(type, event)
+            return Unmanaged.passUnretained(event)
         }
-        // Local monitor so it also works while one of our own windows is key.
-        localMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handle(event)
-            return event
-        }
+        guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
+                                          options: .listenOnly, eventsOfInterest: mask, callback: callback,
+                                          userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return }
+        self.tap = tap
+        CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+        NSLog("justwisper: event tap installed.")
+    }
 
-        // Esc cancels the current dictation from anywhere (global) or from our
-        // own windows (local). onCancel is a no-op when nothing is recording,
-        // so we don't swallow Esc for other purposes.
-        escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, event.keyCode == self.escKeyCode else { return }
-            DispatchQueue.main.async { self.onCancel() }
-        }
-        escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if let self, event.keyCode == self.escKeyCode {
+    private func receive(_ type: CGEventType, _ event: CGEvent) {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        } else if let event = NSEvent(cgEvent: event) {
+            if event.type == .flagsChanged {
+                handle(event)
+            } else if event.keyCode == escKeyCode {
+                // onCancel is a no-op when nothing is recording.
                 DispatchQueue.main.async { self.onCancel() }
             }
-            return event
         }
     }
 
@@ -148,37 +162,36 @@ final class HotkeyMonitor {
         }
     }
 
-    // The tap holds an unretained pointer to us.
-    deinit { if let spaceTap { CFMachPortInvalidate(spaceTap) } }
+    deinit {
+        if let spaceHotKey { UnregisterEventHotKey(spaceHotKey) }
+        if let hotKeyHandler { RemoveEventHandler(hotKeyHandler) }
+    }
 
     /// Space has to be swallowed, or ⌥Space types into the app and ⌘Space opens
-    /// Spotlight. Monitors can't do that, so use an event tap, switched on only
-    /// while the trigger is held to stay out of the way of normal typing.
+    /// Spotlight. A registered hotkey is swallowed and needs no extra permission,
+    /// sandboxed or not. It exists only while the trigger is held, so normal
+    /// typing is never affected.
     private func watchSpace(_ on: Bool) {
-        if spaceTap == nil, on {
-            let callback: CGEventTapCallBack = { _, type, event, info in
-                let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(info!).takeUnretainedValue()
-                if type == .keyDown, event.getIntegerValueField(.keyboardEventKeycode) == 49,
-                   monitor.spacePressed() {
-                    return nil
-                }
-                return Unmanaged.passUnretained(event)
+        if on, spaceHotKey == nil {
+            if hotKeyHandler == nil {
+                var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+                InstallEventHandler(GetApplicationEventTarget(), { _, _, info in
+                    Unmanaged<HotkeyMonitor>.fromOpaque(info!).takeUnretainedValue().spacePressed()
+                    return noErr
+                }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &hotKeyHandler)
             }
-            // Needs Accessibility; nil until granted, so try again next press.
-            spaceTap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
-                                         options: .defaultTap,
-                                         eventsOfInterest: 1 << CGEventType.keyDown.rawValue,
-                                         callback: callback,
-                                         userInfo: Unmanaged.passUnretained(self).toOpaque())
-            if let spaceTap {
-                CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, spaceTap, 0), .commonModes)
-            }
+            RegisterEventHotKey(UInt32(kVK_Space), key.carbonModifiers,
+                                EventHotKeyID(signature: OSType(0x6A777370), id: 1), // 'jwsp'
+                                GetApplicationEventTarget(), 0, &spaceHotKey)
+        } else if !on, let spaceHotKey {
+            UnregisterEventHotKey(spaceHotKey)
+            self.spaceHotKey = nil
         }
-        if let spaceTap { CGEvent.tapEnable(tap: spaceTap, enable: on) }
     }
 
     /// Space while holding the trigger locks recording on. Returns whether the
     /// key was ours (including repeats once locked).
+    @discardableResult
     func spacePressed() -> Bool {
         switch phase {
         case .holding, .secondDown:

@@ -143,9 +143,14 @@ struct SettingsView: View {
                         .font(F.mono(12)).tracking(1.6).foregroundStyle(c.ink2)
 
                     card(c) {
-                        permissionRow("Accessibility", "Required to paste into other apps",
+                        permissionRow("Accessibility", "Required to paste into other apps · reopen after granting",
                                       granted: model.accessibilityGranted, c) {
                             model.refreshAccessibility(prompt: true)
+                        }
+                        divider(c)
+                        permissionRow("Input Monitoring", "Required for the dictation key",
+                                      granted: model.inputMonitoringGranted, c) {
+                            model.requestInputMonitoring()
                         }
                         divider(c)
                         permissionRow("Microphone", "Required to hear you",
@@ -323,7 +328,7 @@ struct SettingsView: View {
         .fixedSize()
     }
 
-    /// Regular (Dock-visible) running apps that aren't Wispr and aren't pinned yet.
+    /// Regular (Dock-visible) running apps that aren't justwisper and aren't pinned yet.
     private func pinnableApps() -> [NSRunningApplication] {
         let pinned = Set(model.appStyles.map(\.bundleID))
         return NSWorkspace.shared.runningApplications

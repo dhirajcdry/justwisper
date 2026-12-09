@@ -1,7 +1,7 @@
 import AppKit
 
-/// Remembers the most recent app that ISN'T Wispr, so we can re-activate it and
-/// paste the transcript into its focused text field — the way Wispr Flow does.
+/// Remembers the most recent app that ISN'T justwisper, so we can re-activate it and
+/// paste the transcript into its focused text field.
 @MainActor
 final class FocusTracker {
     private(set) var lastExternalApp: NSRunningApplication?

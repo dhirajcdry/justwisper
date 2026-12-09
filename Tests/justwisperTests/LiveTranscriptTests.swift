@@ -1,5 +1,5 @@
 import XCTest
-@testable import Wispr
+@testable import justwisper
 
 final class LiveTranscriptTests: XCTestCase {
     private func texts(_ t: LiveTranscript) -> [String] { t.words.map(\.text) }

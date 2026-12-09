@@ -19,7 +19,7 @@ open /Applications/justwisper.app
 For diagnostic output, quit any running copy and launch the executable directly:
 
 ```bash
-/Applications/justwisper.app/Contents/MacOS/Wispr
+/Applications/justwisper.app/Contents/MacOS/justwisper
 ```
 
 Older builds logged dictated text. Current builds log word counts/timings, but diagnostic errors can still include identifying context. Use non-sensitive examples and redact anything private before sharing output.
@@ -37,10 +37,10 @@ The default suite covers hotkey gestures, model-cache selection, and preview dec
 ```bash
 # Requires an already downloaded Small model. Uses synthetic silence, no microphone.
 # Tokenizer files may download once if the new app-managed cache is empty.
-WISPR_MODEL_SMOKE=1 swift test --filter EngineSmokeTests
+JUSTWISPER_MODEL_SMOKE=1 swift test --filter EngineSmokeTests
 
 # Render real SwiftUI views with fictional fixtures, isolated from your history.
-WISPR_SCREENSHOT_DIR="$PWD/site/assets/screenshots" swift test --filter ScreenshotTests
+JUSTWISPER_SCREENSHOT_DIR="$PWD/site/assets/screenshots" swift test --filter ScreenshotTests
 
 # Check documentation and local site asset paths.
 python3 scripts/check-site.py

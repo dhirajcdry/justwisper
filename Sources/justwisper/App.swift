@@ -2,7 +2,7 @@ import SwiftUI
 import AVFoundation
 
 @main
-struct WisprApp: App {
+struct JustwisperApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
 

@@ -1,6 +1,6 @@
 import XCTest
 import Combine
-@testable import Wispr
+@testable import justwisper
 
 final class DictationTests: XCTestCase {
     func testOldHistoryLoadsWithoutOptionalMetadataAndRebuildsWordCount() throws {

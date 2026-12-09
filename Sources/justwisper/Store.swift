@@ -23,14 +23,25 @@ struct AppStyleEntry: Identifiable, Codable, Equatable {
     var mode: FormatMode
 }
 
-/// Tiny JSON persistence in Application Support/Wispr.
+/// The app's folder in Application Support. It used to be called "Wispr", so
+/// an existing folder is moved over (history, lists and downloaded models).
+enum AppFolder {
+    static let url: URL = {
+        let fm = FileManager.default
+        let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        let folder = base.appendingPathComponent("justwisper", isDirectory: true)
+        let old = base.appendingPathComponent("Wispr", isDirectory: true)
+        if !fm.fileExists(atPath: folder.path), fm.fileExists(atPath: old.path) {
+            try? fm.moveItem(at: old, to: folder)
+        }
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }()
+}
+
+/// Tiny JSON persistence in the app folder.
 enum Persist {
-    private static var dir: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let d = base.appendingPathComponent("Wispr", isDirectory: true)
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
-    }
+    private static var dir: URL { AppFolder.url }
 
     static func load<T: Decodable>(_ type: T.Type, from name: String) -> T? {
         let url = dir.appendingPathComponent(name)

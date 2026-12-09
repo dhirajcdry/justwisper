@@ -2,7 +2,7 @@ import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
 
-/// Delivers text the way Wispr Flow does: through the clipboard and a ⌘V,
+/// Delivers text through the clipboard and a ⌘V,
 /// everywhere. Writing AX `selectedText` directly looked cleaner but failed
 /// silently in web editors (ChatGPT in Dia, Discord, Slack — Chromium accepts
 /// the write and the page's editor discards it), while a paste goes through the
@@ -31,7 +31,7 @@ enum TextInjector {
     static func insert(_ text: String, into app: NSRunningApplication?) async -> Result {
         guard !text.isEmpty else { return .failed("There is no text to insert.") }
         guard !Task.isCancelled else { return .failed("Insertion cancelled.") }
-        guard AXIsProcessTrusted() else { return .failed("Enable Accessibility to insert text into other apps.") }
+        guard CGPreflightPostEventAccess() else { return .failed("Enable Accessibility to insert text into other apps.") }
         guard let app, !app.isTerminated,
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier else {
             return .failed("The original destination app is unavailable. Copy your transcript from History.")

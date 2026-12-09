@@ -318,3 +318,13 @@ footer{border-top:1px solid var(--line);overflow:hidden}
   .faq details p{padding-right:0}
   .footer-row{flex-direction:column;align-items:flex-start}
 }
+
+/* Plain text pages (privacy) */
+.prose{padding:clamp(60px,8vw,120px) 0 clamp(80px,10vw,140px);max-width:44rem}
+.prose h1{font-family:var(--serif);font-size:clamp(44px,6vw,76px);letter-spacing:-.03em;line-height:1;margin:0 0 12px}
+.prose .meta{color:var(--dim);font-family:var(--mono);font-size:13px;margin:0 0 40px}
+.prose h2{font-family:var(--serif);font-size:clamp(24px,2.4vw,32px);letter-spacing:-.02em;margin:44px 0 10px}
+.prose p,.prose li{color:var(--dim);line-height:1.65}
+.prose li{margin:6px 0}
+.prose strong{color:var(--ink,inherit)}
+.prose a{color:var(--accent)}

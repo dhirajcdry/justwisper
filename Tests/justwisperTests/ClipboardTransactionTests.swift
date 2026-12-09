@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import Wispr
+@testable import justwisper
 
 final class ClipboardTransactionTests: XCTestCase {
     @MainActor

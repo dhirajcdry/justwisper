@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds, signs, and installs Wispr into /Applications.
+# Builds, signs, and installs justwisper into /Applications.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 CONFIG="release"
 APP="justwisper.app"
-BIN_NAME="Wispr"   # internal SwiftPM executable name (invisible to users)
+BIN_NAME="justwisper"   # internal SwiftPM executable name (invisible to users)
 INSTALL_DIR="/Applications"
 STAGING="$(mktemp -d "${TMPDIR:-/tmp}/justwisper-build.XXXXXX")"
 cleanup() {
@@ -52,7 +52,7 @@ fi
 
 # Reuse one stable local identity so updates retain macOS privacy permissions.
 # Never silently fall back to ad-hoc signing.
-SIGN_ID="${WISPR_SIGN_IDENTITY:-justwisper Local}"
+SIGN_ID="${JUSTWISPER_SIGN_IDENTITY:-justwisper Local}"
 KEYCHAIN="${HOME}/Library/Keychains/justwisper-local.keychain-db"
 PASSWORD_FILE="${PWD}/.signing/keychain-password"
 SIGN_ARGS=(--force --sign "${SIGN_ID}")
@@ -87,8 +87,8 @@ fi
 
 codesign --verify --strict "${APP_PATH}"
 
-echo "==> Stopping any running Wispr copy..."
-RUNNING_PIDS="$(pgrep -f '/justwisper\.app/Contents/MacOS/Wispr$' 2>/dev/null || true)"
+echo "==> Stopping any running justwisper copy..."
+RUNNING_PIDS="$(pgrep -f '/justwisper\.app/Contents/MacOS/(Wispr|justwisper)$' 2>/dev/null || true)"
 for pid in $RUNNING_PIDS; do
     kill -TERM "$pid" 2>/dev/null || true
 done
@@ -98,7 +98,7 @@ for pid in $RUNNING_PIDS; do
         sleep 0.25
     done
     if kill -0 "$pid" 2>/dev/null; then
-        echo "Wispr (PID $pid) did not exit; installation cancelled." >&2
+        echo "justwisper (PID $pid) did not exit; installation cancelled." >&2
         exit 1
     fi
 done
