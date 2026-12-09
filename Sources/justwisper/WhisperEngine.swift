@@ -28,8 +28,7 @@ actor WhisperEngine: TranscriptionEngine {
     }
 
     nonisolated var modelsDirectory: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("Wispr/Models", isDirectory: true)
+        AppFolder.url.appendingPathComponent("Models", isDirectory: true)
     }
 
     nonisolated func modelExistsOnDisk(_ model: String) -> Bool {

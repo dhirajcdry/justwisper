@@ -17,7 +17,7 @@ STAGING="$(mktemp -d "${TMPDIR:-/tmp}/justwisper-package.XXXXXX")"
 cleanup() { rm -rf "$STAGING"; }
 trap cleanup EXIT
 APP="$STAGING/justwisper.app"
-BIN_NAME="Wispr"
+BIN_NAME="justwisper"
 CONFIG="release"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)"
 

@@ -1,13 +1,13 @@
 import XCTest
 import AVFoundation
-@testable import Wispr
+@testable import justwisper
 
 final class EngineSmokeTests: XCTestCase {
-    private let model = ProcessInfo.processInfo.environment["WISPR_SMOKE_MODEL"] ?? "small.en"
+    private let model = ProcessInfo.processInfo.environment["JUSTWISPER_SMOKE_MODEL"] ?? "small.en"
     /// Explicit opt-in: uses a locally cached model, never records microphone audio.
     func testCachedModelLoadsAndTranscribes() async throws {
-        guard ProcessInfo.processInfo.environment["WISPR_MODEL_SMOKE"] == "1" else {
-            throw XCTSkip("Set WISPR_MODEL_SMOKE=1 to run local Core ML inference.")
+        guard ProcessInfo.processInfo.environment["JUSTWISPER_MODEL_SMOKE"] == "1" else {
+            throw XCTSkip("Set JUSTWISPER_MODEL_SMOKE=1 to run local Core ML inference.")
         }
         let engine = WhisperEngine()
         guard engine.modelExistsOnDisk(model) else {
@@ -25,8 +25,8 @@ final class EngineSmokeTests: XCTestCase {
 
     /// An optional real-speech fixture made locally by scripts/smoke-dictation.sh.
     func testRecognizesLocalSpeechFixture() async throws {
-        guard let path = ProcessInfo.processInfo.environment["WISPR_SMOKE_AUDIO"] else {
-            throw XCTSkip("Set WISPR_SMOKE_AUDIO to a generated 16 kHz mono speech fixture.")
+        guard let path = ProcessInfo.processInfo.environment["JUSTWISPER_SMOKE_AUDIO"] else {
+            throw XCTSkip("Set JUSTWISPER_SMOKE_AUDIO to a generated 16 kHz mono speech fixture.")
         }
         let engine = WhisperEngine()
         guard engine.modelExistsOnDisk(model) else { throw XCTSkip("\(model) model is not cached.") }

@@ -1,6 +1,6 @@
 import XCTest
 import AppKit
-@testable import Wispr
+@testable import justwisper
 
 final class HotkeyMonitorTests: XCTestCase {
     func testResetWhileDownIgnoresFollowingRelease() {

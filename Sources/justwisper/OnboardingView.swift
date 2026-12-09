@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// First-run flow: walk through the two permissions + model download so the app
+/// First-run flow: walk through the three permissions + model download so the app
 /// is fully ready before the user's first dictation.
 struct OnboardingView: View {
     @ObservedObject var model: AppModel
@@ -10,7 +10,7 @@ struct OnboardingView: View {
     /// Second page: one practice dictation before the app itself.
     @State private var trying = false
 
-    private var ready: Bool { model.micGranted && model.accessibilityGranted && model.modelReady }
+    private var ready: Bool { model.permissionsGranted && model.modelReady }
 
     var body: some View {
         let c = Palette.current(scheme)
@@ -42,8 +42,12 @@ struct OnboardingView: View {
                          done: model.micGranted, c: c) { model.requestMicrophone() }
                     EditorUI.divider(c)
                     step(index: "02", title: "Accessibility",
-                         subtitle: "So it can paste into any app.",
+                         subtitle: "So it can paste into any app · reopen after granting.",
                          done: model.accessibilityGranted, c: c) { model.refreshAccessibility(prompt: true) }
+                    EditorUI.divider(c)
+                    step(index: "03", title: "Input Monitoring",
+                         subtitle: "So the dictation key works in any app.",
+                         done: model.inputMonitoringGranted, c: c) { model.requestInputMonitoring() }
                     EditorUI.divider(c)
                     modelStep(c)
                     EditorUI.divider(c)
@@ -155,7 +159,7 @@ struct OnboardingView: View {
 
     private func modelStep(_ c: Palette) -> some View {
         HStack(spacing: 16) {
-            Text("03").font(F.mono(13)).foregroundStyle(model.modelReady ? c.sig : c.ink3).frame(width: 24, alignment: .leading)
+            Text("04").font(F.mono(13)).foregroundStyle(model.modelReady ? c.sig : c.ink3).frame(width: 24, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Speech model").font(F.semibold(16)).foregroundStyle(c.ink)
                 Text(ModelCatalog.info(model.modelName).name + " · downloads once, runs offline")
@@ -178,7 +182,7 @@ struct OnboardingView: View {
 
     private func aiStep(_ c: Palette) -> some View {
         HStack(spacing: 16) {
-            Text("04").font(F.mono(13)).foregroundStyle(c.ink3).frame(width: 24, alignment: .leading)
+            Text("05").font(F.mono(13)).foregroundStyle(c.ink3).frame(width: 24, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 Text("AI polish").font(F.semibold(16)).foregroundStyle(c.ink)
                 Text(model.aiStatus.blurb).font(F.mono(11)).tracking(0.4).foregroundStyle(c.ink3)

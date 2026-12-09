@@ -16,7 +16,7 @@ Cached models and tokenizer files are reused. After setup, speech recognition ca
 
 ## What stays on disk
 
-Files under `~/Library/Application Support/Wispr/` include:
+Files under `~/Library/Application Support/justwisper/` include:
 
 | File or folder | Contents |
 | --- | --- |

@@ -10,7 +10,7 @@ struct HomeView: View {
             ScreenHeader(model: model, title: "Home")
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if !model.accessibilityGranted || !model.micGranted {
+                    if !model.permissionsGranted {
                         permissionBanner(c)
                     }
                     heroBlock(c)
@@ -31,10 +31,11 @@ struct HomeView: View {
 
     /// Front-and-center warning so a returning user (or one who revoked a grant)
     /// sees immediately why dictation won't work — and can fix it in one click.
-    /// Auto-hides the instant both grants land (the permission poller updates it).
+    /// Auto-hides the instant every grant lands (the permission poller updates it).
     private func permissionBanner(_ c: Palette) -> some View {
         let needsMic = !model.micGranted
         let needsAcc = !model.accessibilityGranted
+        let needsInput = !model.inputMonitoringGranted
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -47,13 +48,18 @@ struct HomeView: View {
             .padding(.bottom, 12)
 
             if needsMic {
-                permRow("Microphone", "Required to hear you", last: !needsAcc, c) {
+                permRow("Microphone", "Required to hear you", last: !needsAcc && !needsInput, c) {
                     model.requestMicrophone()
                 }
             }
             if needsAcc {
-                permRow("Accessibility", "Required to paste into your apps", last: true, c) {
+                permRow("Accessibility", "Required to paste into your apps · reopen after granting", last: !needsInput, c) {
                     model.refreshAccessibility(prompt: true)
+                }
+            }
+            if needsInput {
+                permRow("Input Monitoring", "Required for the dictation key", last: true, c) {
+                    model.requestInputMonitoring()
                 }
             }
         }

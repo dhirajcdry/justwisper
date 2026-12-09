@@ -2,7 +2,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const base = process.env.WISPR_PREVIEW_URL || 'http://127.0.0.1:8765';
+const base = process.env.JUSTWISPER_PREVIEW_URL || 'http://127.0.0.1:8765';
 const output = path.resolve('site/assets');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });

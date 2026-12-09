@@ -63,7 +63,7 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
                     forName: .AVCaptureSessionRuntimeError, object: session, queue: nil
                 ) { [weak self] notification in
                     let error = notification.userInfo?[AVCaptureSessionErrorKey] as? Error
-                        ?? NSError(domain: "Wispr", code: 5, userInfo: [NSLocalizedDescriptionKey: "Microphone capture stopped unexpectedly."])
+                        ?? NSError(domain: "justwisper", code: 5, userInfo: [NSLocalizedDescriptionKey: "Microphone capture stopped unexpectedly."])
                     self?.sessionQueue.async { [weak self] in self?.configured = false }
                     DispatchQueue.main.async {
                         guard let self, self.lock.withLock({ self.generation == take }) else { return }
@@ -75,7 +75,7 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
                 lock.withLock { acceptingSamples = generation == take }
                 if !session.isRunning { session.startRunning() }
                 guard session.isRunning else {
-                    throw NSError(domain: "Wispr", code: 4,
+                    throw NSError(domain: "justwisper", code: 4,
                                   userInfo: [NSLocalizedDescriptionKey: "The microphone could not start. Check microphone access and reconnect your input device."])
                 }
             } catch {
@@ -111,7 +111,7 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
 
     private func configure() throws {
         guard let device = preferredInputDevice() else {
-            throw NSError(domain: "Wispr", code: 1,
+            throw NSError(domain: "justwisper", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "No microphone found"])
         }
         lock.withLock { inputDeviceName = device.localizedName }
@@ -120,7 +120,7 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         guard session.canAddInput(input) else {
-            throw NSError(domain: "Wispr", code: 2,
+            throw NSError(domain: "justwisper", code: 2,
                           userInfo: [NSLocalizedDescriptionKey: "Cannot add mic input"])
         }
         session.addInput(input)
@@ -136,7 +136,7 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
         output.setSampleBufferDelegate(self, queue: queue)
         guard session.canAddOutput(output) else {
             session.removeInput(input)
-            throw NSError(domain: "Wispr", code: 3,
+            throw NSError(domain: "justwisper", code: 3,
                           userInfo: [NSLocalizedDescriptionKey: "Cannot add microphone output"])
         }
         session.addOutput(output)

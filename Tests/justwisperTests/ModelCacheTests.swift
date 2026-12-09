@@ -1,5 +1,5 @@
 import XCTest
-@testable import Wispr
+@testable import justwisper
 
 final class ModelCacheTests: XCTestCase {
     private let components = ["AudioEncoder.mlmodelc", "TextDecoder.mlmodelc", "MelSpectrogram.mlmodelc"]

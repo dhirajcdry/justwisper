@@ -1,5 +1,5 @@
 import XCTest
-@testable import Wispr
+@testable import justwisper
 
 final class FlowBarStyleTests: XCTestCase {
     func testRetiredProofStyleMigratesToCaption() {

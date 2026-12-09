@@ -52,7 +52,7 @@ enum EditorUI {
     }
 }
 
-/// Custom vocabulary editor: teach Wispr how heard terms should be written.
+/// Custom vocabulary editor: teach justwisper how heard terms should be written.
 struct DictionaryView: View {
     @ObservedObject var model: AppModel
     @Environment(\.colorScheme) private var scheme

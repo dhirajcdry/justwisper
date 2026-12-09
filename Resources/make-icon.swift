@@ -1,6 +1,6 @@
 import AppKit
 
-// Renders the Wisper app icon (cream squircle, bold black "w", vermillion dot)
+// Renders the justwisper app icon (cream squircle, bold black "w", vermillion dot)
 // at 1024×1024, then `iconutil` (see below) builds the .icns.
 let S: CGFloat = 1024
 let img = NSImage(size: NSSize(width: S, height: S))

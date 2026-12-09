@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The mono top bar used across screens: label — date · search · status · avatar.
+/// The mono top bar used across screens: label — date · status.
 struct ScreenHeader: View {
     @ObservedObject var model: AppModel
     var title: String
@@ -16,17 +16,11 @@ struct ScreenHeader: View {
                     .font(F.mono(12)).tracking(1.6).foregroundStyle(c.ink3)
             }
             Spacer()
-            HStack(spacing: 20) {
-                HStack(spacing: 7) {
-                    Circle().fill(statusColor(c)).frame(width: 6, height: 6)
-                    Text(badgeText.uppercased())
-                        .font(F.mono(11)).tracking(1)
-                        .foregroundStyle(showSetupWarning ? c.sig : c.ink2)
-                }
-                Text("A")
-                    .font(F.bold(13)).foregroundStyle(c.ink)
-                    .frame(width: 30, height: 30)
-                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(c.ink, lineWidth: 1))
+            HStack(spacing: 7) {
+                Circle().fill(statusColor(c)).frame(width: 6, height: 6)
+                Text(badgeText.uppercased())
+                    .font(F.mono(11)).tracking(1)
+                    .foregroundStyle(showSetupWarning ? c.sig : c.ink2)
             }
         }
         .padding(.horizontal, 30)
@@ -38,7 +32,7 @@ struct ScreenHeader: View {
     /// "Ready" — dictation can't actually work yet.
     private var showSetupWarning: Bool {
         if case .idle = model.state {
-            return !(model.accessibilityGranted && model.micGranted)
+            return !model.permissionsGranted
         }
         return false
     }

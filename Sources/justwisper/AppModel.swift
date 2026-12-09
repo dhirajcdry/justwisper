@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import ApplicationServices
 import ServiceManagement
+import os
 
 enum AppState: Equatable {
     case loading
@@ -90,13 +91,15 @@ final class AppModel: ObservableObject {
     }
     @Published var accessibilityGranted: Bool = false
     @Published var micGranted: Bool = false
+    @Published var inputMonitoringGranted: Bool = false
+    var permissionsGranted: Bool { micGranted && accessibilityGranted && inputMonitoringGranted }
 
     // Live waveform: a rolling window of recent mic levels (0...1).
     static let waveformBars = 48
     @Published var levels: [Float] = Array(repeating: 0, count: waveformBars)
     @Published var level: Float = 0
 
-    // History + stats — persisted locally (Application Support/Wispr), capped
+    // History + stats — persisted locally (Application Support/justwisper), capped
     // so the file can't grow without bound. Nothing ever leaves this Mac.
     @Published var history: [Dictation] {
         didSet { if !isPreview { Persist.save(Array(history.prefix(5000)), to: "history.json") } }
@@ -365,6 +368,8 @@ final class AppModel: ObservableObject {
         }
         hotkey.onCancel = { [weak self] in self?.cancelRecording() }   // ESC
         hotkey.key = triggerKey
+        inputMonitoringGranted = CGPreflightListenEventAccess()
+        log("Sandboxed: \(ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil), input monitoring: \(inputMonitoringGranted), post events: \(accessibilityGranted).")
         hotkey.start()
 
         Task { await loadModel() }
@@ -402,6 +407,8 @@ final class AppModel: ObservableObject {
             downloadProgress = nil
             state = .error("model load failed")
             log("Model load FAILED: \(error)")
+            // NSLog text is redacted in the system log; this one has no user data.
+            Logger(subsystem: "com.justwisper.app", category: "model").error("Model load failed: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -431,7 +438,7 @@ final class AppModel: ObservableObject {
     /// What the idle mark shows: still loading, needs attention, or ready.
     var indicatorStatus: IndicatorStatus {
         if case .error = state { return .attention }
-        if !accessibilityGranted || !micGranted { return .attention }
+        if !permissionsGranted { return .attention }
         if state == .loading { return .loading }
         return .ready
     }
@@ -502,7 +509,7 @@ final class AppModel: ObservableObject {
         guard recordingActivity == nil else { return }
         recordingActivity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiated],
-            reason: "Wispr is recording dictation and must respond instantly."
+            reason: "justwisper is recording dictation and must respond instantly."
         )
     }
 
@@ -962,14 +969,22 @@ final class AppModel: ObservableObject {
 
     // MARK: - Permissions
 
+    /// In a sandbox this is the PostEvent grant, which System Settings lists
+    /// under Accessibility. It covers pasting only.
     func refreshAccessibility(prompt: Bool) {
-        if prompt {
-            let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-            let options = [key: true] as CFDictionary
-            accessibilityGranted = AXIsProcessTrustedWithOptions(options)
-        } else {
-            accessibilityGranted = AXIsProcessTrusted()
-        }
+        accessibilityGranted = prompt ? CGRequestPostEventAccess() : CGPreflightPostEventAccess()
+        if prompt, !accessibilityGranted { openPrivacySettings("Privacy_Accessibility") }
+    }
+
+    /// Needed to see the dictation key while another app is in front.
+    func requestInputMonitoring() {
+        inputMonitoringGranted = CGRequestListenEventAccess()
+        if !inputMonitoringGranted { openPrivacySettings("Privacy_ListenEvent") }
+    }
+
+    /// macOS prompts only once, so later clicks need the Settings pane.
+    private func openPrivacySettings(_ pane: String) {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
     }
 
     func refreshMic() {
@@ -992,7 +1007,10 @@ final class AppModel: ObservableObject {
         permTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
-                let trusted = AXIsProcessTrusted()
+                self.hotkey.start()   // picks up a later Input Monitoring grant
+                let listening = CGPreflightListenEventAccess()
+                if listening != self.inputMonitoringGranted { self.inputMonitoringGranted = listening }
+                let trusted = CGPreflightPostEventAccess()
                 if trusted != self.accessibilityGranted {
                     self.accessibilityGranted = trusted
                     self.log(trusted ? "Accessibility granted ✓ — paste enabled." : "Accessibility revoked.")
@@ -1091,7 +1109,7 @@ final class AppModel: ObservableObject {
     // MARK: - Log
 
     func log(_ message: String) {
-        NSLog("Wispr: \(message)")
+        NSLog("justwisper: \(message)")
         logLines.append(message)
         if logLines.count > 200 { logLines.removeFirst(logLines.count - 200) }
     }
