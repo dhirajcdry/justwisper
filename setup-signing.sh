@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
-IDENTITY="Wispr Dev"
-KEYCHAIN="${HOME}/Library/Keychains/wispr-codesign.keychain-db"
+IDENTITY="justwisper Local"
+KEYCHAIN="${HOME}/Library/Keychains/justwisper-local.keychain-db"
 PASSWORD_FILE="${PWD}/.signing/keychain-password"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -15,7 +15,7 @@ if security find-identity -v -p codesigning 2>/dev/null | grep -q "$IDENTITY"; t
     exit 0
 fi
 if [ -e "$KEYCHAIN" ]; then
-    echo 'A Wispr development keychain already exists. Unlock it in Keychain Access and retry.' >&2
+    echo 'A justwisper development keychain already exists. Unlock it in Keychain Access and retry.' >&2
     echo 'This script will not delete or overwrite an existing keychain.' >&2
     exit 1
 fi
@@ -30,7 +30,7 @@ distinguished_name = dn
 x509_extensions = v3
 prompt = no
 [ dn ]
-CN = Wispr Dev
+CN = justwisper Local
 [ v3 ]
 basicConstraints = critical,CA:FALSE
 keyUsage = critical,digitalSignature
@@ -38,16 +38,16 @@ extendedKeyUsage = critical,codeSigning
 CONFIG
 openssl req -x509 -newkey rsa:2048 -keyout "$WORK/key.pem" -out "$WORK/cert.pem" \
     -days 3650 -nodes -config "$WORK/cfg" >/dev/null 2>&1
-export WISPR_PKCS12_PASSWORD="$KEYCHAIN_PW"
+export JUSTWISPER_PKCS12_PASSWORD="$KEYCHAIN_PW"
 # OpenSSL 3 needs legacy PKCS#12 for Apple's import; Apple's LibreSSL does not.
 if openssl version | grep -q '^OpenSSL 3'; then
     openssl pkcs12 -export -legacy -inkey "$WORK/key.pem" -in "$WORK/cert.pem" \
-        -out "$WORK/id.p12" -passout env:WISPR_PKCS12_PASSWORD -name "$IDENTITY" >/dev/null 2>&1
+        -out "$WORK/id.p12" -passout env:JUSTWISPER_PKCS12_PASSWORD -name "$IDENTITY" >/dev/null 2>&1
 else
     openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" \
-        -out "$WORK/id.p12" -passout env:WISPR_PKCS12_PASSWORD -name "$IDENTITY" >/dev/null 2>&1
+        -out "$WORK/id.p12" -passout env:JUSTWISPER_PKCS12_PASSWORD -name "$IDENTITY" >/dev/null 2>&1
 fi
-unset WISPR_PKCS12_PASSWORD
+unset JUSTWISPER_PKCS12_PASSWORD
 security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
 security set-keychain-settings -lut 21600 "$KEYCHAIN"
 security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/social-card.png" alt="justwisper — Your voice. Your words. Your Mac. Local voice dictation for macOS." width="1200">
+  <img src="site/assets/social-card.png" alt="justwisper — Just say it. Voice dictation for Mac that runs on your Mac." width="1200">
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dhirajcdry/justwisper/releases/tag/v0.2.0"><strong>Download for macOS ↓</strong></a> ·
+  <a href="https://github.com/dhirajcdry/justwisper/releases/tag/v0.3.0"><strong>Download for macOS ↓</strong></a> ·
   <a href="#see-it-in-action">See it in action</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -51,7 +51,7 @@ Speech recognition runs **on your Mac** using [WhisperKit](https://github.com/ar
 | --- | --- |
 | ![Galley recording overlay with sample words.](site/assets/screenshots/overlay-galley.png) | ![Column recording overlay with sample words.](site/assets/screenshots/overlay-column.png) |
 
-Ticker and Proof are also available in Settings. All four styles can be repositioned.
+Ticker and Caption (just the floating words, no bar) are also available in Settings. All four styles can be repositioned.
 
 *These images render the real SwiftUI views with fictional data. No personal dictation history is included. [How the assets are made](docs/ASSETS.md).*
 
@@ -66,14 +66,14 @@ Ticker and Proof are also available in Settings. All four styles can be repositi
 - **Spoken shortcuts.** Expand a short trigger into a saved phrase or multi-line snippet.
 - **Formatting controls.** Rule-based cleanup, voice commands, and per-app formatting modes. Optional on-device AI polish uses Apple Intelligence on supported macOS 26+ Macs and is off by default.
 - **Recoverable cancellation.** Esc cancels; the short undo window can recover an accidental cancellation.
-- **Four overlay styles.** Galley, Column, Ticker, and Proof, with a draggable position.
+- **Four overlay styles.** Galley, Column, Ticker, and Caption, with a draggable position.
 
 ## Get started
 
-1. **Download** the DMG from [GitHub Releases](https://github.com/dhirajcdry/justwisper/releases/tag/v0.2.0). Open it and drag **justwisper** into **Applications**.
+1. **Download** the DMG from [GitHub Releases](https://github.com/dhirajcdry/justwisper/releases/tag/v0.3.0). Open it and drag **justwisper** into **Applications**.
 2. **Open the app.** Community builds are ad-hoc signed and **not notarized**. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway** after trying to open it. Only approve a download you trust. [Apple’s first-launch guide](https://support.apple.com/en-us/102445).
 3. **Grant Microphone and Accessibility.** Microphone captures your voice; Accessibility enables the global shortcut and insertion into other apps.
-4. **Let the model finish setting up.** Base is the default. First setup needs internet for the model and tokenizer files; later launches reuse them.
+4. **Let the model finish setting up.** Small is the default. First setup needs internet for the model and tokenizer files; later launches reuse them.
 5. **Focus a text field. Hold Right ⌥, speak, then release.**
 
 If the supported first-launch flow doesn’t work, see [Troubleshooting](docs/TROUBLESHOOTING.md). Release assets include a SHA-256 checksum so you can verify the downloaded file.
@@ -83,11 +83,13 @@ If the supported first-launch flow doesn’t work, see [Troubleshooting](docs/TR
 | Action | Shortcut |
 | --- | --- |
 | Push-to-talk | Hold **Right ⌥**; release to finish |
-| Hands-free | Quickly double-tap **Right ⌥**; tap once to finish |
+| Hands-free | Quickly double-tap **Right ⌥**, or press **Space** while holding it; tap once to finish |
 | Cancel | **Esc** or the overlay’s **×** |
 | Recover a cancelled take | **Undo** during the brief recovery window |
 | Move the overlay | Drag it |
 | Reset overlay position | Double-click the overlay, or reset it in Settings |
+
+Right ⌥ is the default. In Settings you can switch the trigger to Right ⌘, Right ⌃, or fn.
 
 The trigger is the **right-hand Option key**, not the right mouse button. Keep the app running in the menu bar to keep the model in memory.
 
@@ -96,17 +98,17 @@ The trigger is the **right-hand Option key**, not the right mouse button. Keep t
 | Model | Language | Best starting point for |
 | --- | --- | --- |
 | Tiny | English | The smallest model and lighter inference work |
-| **Base** · default | English | Everyday dictation |
-| Small | English | Trying a larger English model when Base misses words |
+| Base | English | Everyday dictation |
+| **Small** · default | English | Trying a larger English model when Base misses words |
 | Turbo | Multilingual | Dictating in languages beyond English |
 
 Model download sizes and speed vary by variant. The app shows an estimated size before selection. Your selection survives relaunches. A full quit unloads the model from memory; reopening loads the cached files again.
 
 ## Privacy, plainly
 
-Audio is captured in memory and processed locally. The app does not intentionally save audio recordings to disk. Completed transcript history, vocabulary, snippets, and per-app formatting rules are stored under `~/Library/Application Support/Wispr/`.
+Audio is captured in memory and processed locally. The app does not intentionally save audio recordings to disk. Completed transcript history, vocabulary, snippets, and per-app formatting rules are stored under `~/Library/Application Support/justwisper/`.
 
-Insertion first uses macOS Accessibility. A clipboard-based paste is the fallback, so clipboard managers may see that text. The destination app controls what happens to text after insertion. Current builds log word counts and timings rather than transcript text. Older logs can contain transcripts; review diagnostics before sharing.
+Every insertion goes through the system clipboard: the app puts the transcript there, sends ⌘V, then restores what you had copied. Clipboard managers may see or keep that text. If nothing reads the paste, the transcript stays on your clipboard so you can paste it yourself. Accessibility permission lets the app send the shortcut. The destination app controls what happens to text after insertion. Current builds log word counts and timings rather than transcript text. Older logs can contain transcripts; review diagnostics before sharing.
 
 [Read the storage and network details →](docs/PRIVACY.md)
 
@@ -123,11 +125,14 @@ Found a rough edge? [Report it](https://github.com/dhirajcdry/justwisper/issues/
 ```bash
 git clone https://github.com/dhirajcdry/justwisper.git
 cd justwisper
+./setup-signing.sh  # once per Mac
 ./build.sh
-open ./justwisper.app
+open /Applications/justwisper.app
 ```
 
-Building requires **Swift 6.2+ (Xcode 26+)** because of the locked dependencies; running the app still targets macOS 14+. To retain local permissions across rebuilds, run `./setup-signing.sh` once before building. This creates a local development identity; it is not Apple Developer ID signing or notarization.
+`./build.sh` signs and replaces `/Applications/justwisper.app`. It stops any running copy before installation and leaves no app bundle in the project folder. Local builds reuse the `justwisper Local` signing identity. Its generated keychain password stays in ignored, owner-only `.signing/` storage, so future builds unlock it automatically. Installed builds refuse ad-hoc signing to prevent permission resets.
+
+Building requires **Swift 6.2+ (Xcode 26+)** because of the locked dependencies; running the app still targets macOS 14+. Run `./setup-signing.sh` once to configure stable local signing, then use `./build.sh` for updates. This creates a local development identity; it is not Apple Developer ID signing or notarization.
 
 ```bash
 swift test                 # regression suite; no microphone required
@@ -146,7 +151,7 @@ Right Option → gesture state → mic capture → WhisperKit → cleanup → te
                               live preview              local history
 ```
 
-Start with [AppModel.swift](Sources/Wispr/AppModel.swift) for orchestration, [HotkeyMonitor.swift](Sources/Wispr/HotkeyMonitor.swift) for gestures, and [WhisperEngine.swift](Sources/Wispr/WhisperEngine.swift) for the local inference pipeline.
+Start with [AppModel.swift](Sources/justwisper/AppModel.swift) for orchestration, [HotkeyMonitor.swift](Sources/justwisper/HotkeyMonitor.swift) for gestures, and [WhisperEngine.swift](Sources/justwisper/WhisperEngine.swift) for the local inference pipeline.
 
 For help, see [Support](SUPPORT.md). For planned work, see the [Roadmap](ROADMAP.md). Please follow our [community conduct](CODE_OF_CONDUCT.md).
 

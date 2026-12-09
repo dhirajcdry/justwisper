@@ -17,7 +17,7 @@ body:
     id: environment
     attributes:
       label: Mac model, macOS version, and justwisper version
-      placeholder: "MacBook Air M2 / macOS 15.x / justwisper 0.2.0"
+      placeholder: "MacBook Air M2 / macOS 15.x / justwisper 0.3.0"
     validations:
       required: true
   - type: input

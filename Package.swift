@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Wispr",
+    name: "justwisper",
     platforms: [
         .macOS(.v14)
     ],
@@ -11,16 +11,16 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Wispr",
+            name: "justwisper",
             dependencies: [
                 .product(name: "WhisperKit", package: "argmax-oss-swift")
             ],
-            path: "Sources/Wispr"
+            path: "Sources/justwisper"
         ),
         .testTarget(
-            name: "WisprTests",
-            dependencies: ["Wispr"],
-            path: "Tests/WisprTests"
+            name: "justwisperTests",
+            dependencies: ["justwisper"],
+            path: "Tests/justwisperTests"
         )
     ]
 )
