@@ -72,7 +72,7 @@ Ticker and Caption (just the floating words, no bar) are also available in Setti
 
 1. **Download** the DMG from [GitHub Releases](https://github.com/dhirajcdry/justwisper/releases/tag/v0.3.0). Open it and drag **justwisper** into **Applications**.
 2. **Open the app.** Community builds are ad-hoc signed and **not notarized**. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway** after trying to open it. Only approve a download you trust. [Apple’s first-launch guide](https://support.apple.com/en-us/102445).
-3. **Grant Microphone and Accessibility.** Microphone captures your voice; Accessibility enables the global shortcut and insertion into other apps.
+3. **Grant Microphone, Accessibility and Input Monitoring.** Microphone captures your voice; Input Monitoring lets the app see the dictation key in other apps; Accessibility lets it paste into them.
 4. **Let the model finish setting up.** Small is the default. First setup needs internet for the model and tokenizer files; later launches reuse them.
 5. **Focus a text field. Hold Right ⌥, speak, then release.**
 

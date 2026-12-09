@@ -17,7 +17,7 @@ This removes the quarantine attribute from that app. It does not sign or notariz
 ## Right Option does nothing
 
 1. Confirm the app is running in the menu bar and the model says **Ready**.
-2. Grant **Microphone** and **Accessibility** in System Settings → Privacy & Security.
+2. Grant **Microphone**, **Input Monitoring** and **Accessibility** in System Settings → Privacy & Security. After granting, quit and reopen the app. Input Monitoring is what lets the app see the key; without it nothing happens.
 3. Use the **right-hand Option key**. The left Option key and right mouse button are not the trigger.
 4. For hands-free mode, make two quick taps. A slower press can be interpreted as push-to-talk.
 5. Test in a simple text field. Other shortcut utilities or secure input can affect global key monitoring.

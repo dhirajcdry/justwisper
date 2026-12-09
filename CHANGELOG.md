@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add a Mac App Store build (`AppStore/`), with a sandbox, privacy manifest and a new 1024-pixel icon size.
+- Watch the dictation key with Input Monitoring, and check the paste permission without the Accessibility prompt. **Existing users are asked for Input Monitoring once.**
+- Catch Space (hold + Space) with a hotkey that exists only while the key is held.
+- Rename the app's internals from Wispr to justwisper. An existing `Application Support/Wispr` folder is moved to `justwisper` on first launch. Environment variables are now `JUSTWISPER_*`.
+- Add a privacy page at `/privacy.html`.
+
 ## 0.3.0 — 2026-12-08
 
 - Choose the dictation key: Right Option (default), Right Command, Right Control, or fn.
