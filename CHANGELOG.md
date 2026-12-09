@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-09
 
 - Add a Mac App Store build (`AppStore/`), with a sandbox, privacy manifest and a new 1024-pixel icon size.
 - Watch the dictation key with Input Monitoring, and check the paste permission without the Accessibility prompt. **Existing users are asked for Input Monitoring once.**
