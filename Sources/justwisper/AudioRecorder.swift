@@ -142,10 +142,6 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
         session.addOutput(output)
     }
 
-    /// True when the chosen mic is a Bluetooth device (playback may briefly drop).
-    private var bluetoothMic = false
-    var usingBluetoothMic: Bool { lock.withLock { bluetoothMic } }
-
     /// Choose a mic that won't disturb playback. Bluetooth mics force the device
     /// from A2DP (hi-fi) to HFP (call quality), stuttering whatever's playing, so
     /// we classify by CoreAudio transport type and avoid Bluetooth entirely unless
@@ -179,7 +175,6 @@ final class AudioRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegat
             // 4) Last resort: whatever exists (may be Bluetooth → can interrupt).
             ?? devices.first
 
-        lock.withLock { bluetoothMic = chosen.map(isBluetooth) ?? false }
         return chosen
     }
 
