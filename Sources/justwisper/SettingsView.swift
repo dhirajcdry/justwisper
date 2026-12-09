@@ -465,28 +465,3 @@ struct SettingsView: View {
         .padding(.vertical, 15)
     }
 }
-
-/// Styled "coming soon" screen for nav items not yet built.
-struct PlaceholderView: View {
-    @ObservedObject var model: AppModel
-    var screen: Screen
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let c = Palette.current(scheme)
-        VStack(spacing: 0) {
-            ScreenHeader(model: model, title: screen.title)
-            VStack(alignment: .leading, spacing: 14) {
-                Eyebrow(text: "COMING SOON", color: c.sig)
-                Text(screen.title)
-                    .font(F.extrabold(52)).tracking(-1.8).foregroundStyle(c.ink)
-                Text(screen.blurb)
-                    .font(F.regular(17)).foregroundStyle(c.ink2)
-                    .frame(maxWidth: 420, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .padding(40)
-        }
-        .background(c.paper)
-    }
-}

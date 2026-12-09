@@ -67,15 +67,6 @@ enum Screen: String, CaseIterable {
         case .settings: return "Settings"
         }
     }
-
-    var blurb: String {
-        switch self {
-        case .insights: return "Deeper analytics on your dictation — words over time, speed trends, and where you dictate most."
-        case .dictionary: return "Teach justwisper your names, jargon, and custom spellings so transcription gets them right."
-        case .snippets: return "Save phrases you say often and expand them into longer text on command."
-        default: return "Coming soon."
-        }
-    }
 }
 
 @MainActor
@@ -161,8 +152,6 @@ final class AppModel: ObservableObject {
     private let aiFormatter = AIFormatter()
     private let defaults: UserDefaults
     private let isPreview: Bool
-
-    let availableModels = ModelCatalog.ids
 
     private let recorder = AudioRecorder()
     private let engine: WhisperEngine
